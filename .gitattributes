@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.pt binary
+*.onnx binary
+*.tflite binary
+
+*.bat text eol=crlf
+*.ps1 text eol=crlf
