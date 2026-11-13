@@ -63,8 +63,11 @@ ml/exports/*
 *.onnx
 *.tflite
 *.h5
+*.keras
 *.ckpt
 *.safetensors
+# The shipped on-device model is part of the app, not a training artifact.
+!android/app/src/main/assets/*.tflite
 
 # ---------- OS / editors ----------
 .DS_Store

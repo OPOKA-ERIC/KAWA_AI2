@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MACHINE-TRANSLATED via Sunbird AI (eng→lug). Needs human review.
+  Run scripts/translate_strings.py to regenerate.
+  Glossary overrides (do NOT change these without agronomist sign-off):
+    leaf_rust   → Akamwandu k'omuti gwa kawuwa
+    mulching    → okufunika ettaka
+    spraying    → okusiga eddagala
+    flowering   → okukwata emimwa
+    treatment   → eddagala / ekirabo
+-->
+<resources>
+    <string name="app_name">KawaAI</string>
+
+    <!-- Landing -->
+    <string name="landing_headline">Laba obulwadde bw\'omuti gwa kawuwa mangu.\nLondera omubirikiro gwo.</string>
+    <string name="landing_step_scan">Kengera</string>
+    <string name="landing_step_scan_caption">Fota ekilevu</string>
+    <string name="landing_step_diagnose">Kengereza</string>
+    <string name="landing_step_diagnose_caption">Manya ekizibu</string>
+    <string name="landing_step_treat">Jjanjaba</string>
+    <string name="landing_step_treat_caption">Nkuwa eddagala</string>
+    <string name="landing_get_started">Tandika</string>
+    <string name="landing_log_in">Yingira</string>
+    <string name="landing_footer">Ikola nga tolina net · Bwereere eri abalimi</string>
+    <string name="landing_language_sheet_title">Londa olulimi lwo</string>
+
+    <!-- Language names -->
+    <string name="lang_english">Olungereza</string>
+    <string name="lang_luganda">Luganda</string>
+    <string name="lang_runyankole">Runyankole</string>
+    <string name="lang_swahili">Kiswahili</string>
+
+    <!-- Auth -->
+    <string name="label_phone_number">Enamba ya simu</string>
+    <string name="label_phone_placeholder">7XX XXX XXX</string>
+    <string name="label_password">Ekigambo ky\'ekyama</string>
+    <string name="label_pin_4digit">PIN y\'ennamba 4</string>
+    <string name="label_use_pin">Kozesa PIN</string>
+    <string name="label_use_password">Kozesa ekigambo ky\'ekyama</string>
+    <string name="error_phone_digits">Enamba ya simu erina okuba n\'ennamba 9–10</string>
+    <string name="error_password_length">Ekigambo ky\'ekyama kiteekwa okuba n\'ebbaluwa 8 oba n\'okusingawo</string>
+    <string name="error_passwords_no_match">Ebigambo by\'ekyama tebigaana</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Ebigambo ebirungi eri ennimiro ya kawuwa esangamu obulamu.</string>
+    <string name="login_button">Yingira</string>
+    <string name="login_no_account">Tolina akawunti? </string>
+    <string name="login_register_link">Wandiika</string>
+    <string name="action_cancel">Sazaamu</string>
+
+    <!-- Register -->
+    <string name="register_title">Tondawo Akawunti</string>
+    <string name="register_step1_heading">Ennyiriri 1: Erinnya lyo ne simu</string>
+    <string name="register_step2_heading">Ennyiriri 2: Ennimiro yo</string>
+    <string name="register_step3_heading">Ennyiriri 3: Lwanga akawunti ko</string>
+    <string name="label_full_name">Erinnya lyonna</string>
+    <string name="placeholder_full_name">Yingiza erinnya lyo lyonna</string>
+    <string name="label_district">Disitulikiti</string>
+    <string name="placeholder_district_search">Noonya disitulikiti…</string>
+    <string name="label_farm_size">Obunene bw\'ennimiro (Acres)</string>
+    <string name="label_coffee_variety">Ekika kya kawuwa</string>
+    <string name="label_pin_faster">PIN y\'ennamba 4 (okuyingira mangu)</string>
+    <string name="placeholder_create_password">Tondawo ekigambo ky\'ekyama</string>
+    <string name="placeholder_confirm_password">Kakasa ekigambo ky\'ekyama</string>
+    <string name="action_next">Ddako</string>
+    <string name="action_create_account">Tondawo Akawunti</string>
+    <string name="register_have_account">Olina akawunti? </string>
+    <string name="register_login_link">Yingira</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Nkulamusizza, %1$s</string>
+    <string name="home_scan_leaf">Kengera Ekilevu</string>
+    <string name="home_todays_weather">Obudde bw\'olunaku luno</string>
+    <string name="home_recent_diagnosis">Okunoonya kw\'oluvannyuma</string>
+    <string name="home_no_diagnosis_title">Tekunoonya nakyekyama</string>
+    <string name="home_no_diagnosis_subtitle">Nyiga Kengera Ekilevu okukebera ekilevu lyo lya mazima.</string>
+    <string name="home_next_step">Ennyiriri eddako: %1$s</string>
+    <string name="home_best_spray_day">Olunaku olulungi okusiga: %1$s</string>
+    <string name="home_todays_advice">Ebiragiro by\'ennimiro bya leero</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Kengera Ekilevu</string>
+    <string name="scan_tip">Simama ekilevu mu kifo ekirikuwa omusana omulungi</string>
+    <string name="scan_good_example">Foto ennungi</string>
+    <string name="scan_bad_example">Foto embi</string>
+
+    <!-- Diagnosis -->
+    <string name="diagnosis_tab_biological">Eby\'obulamu</string>
+    <string name="diagnosis_tab_chemical">Ebikemikali</string>
+    <string name="diagnosis_days_ago">Ennaku %1$d eziyise</string>
+
+    <!-- Weather -->
+    <string name="weather_title">Okulagirira kw\'obudde</string>
+    <string name="weather_updated">Kiddibwamu %1$s</string>
+    <string name="weather_rain">Enkuba</string>
+    <string name="weather_dry">Ekuuya</string>
+    <string name="weather_advice_title">Ebiragiro by\'ennimiro</string>
+
+    <!-- More -->
+    <string name="more_title">Ebirala</string>
+    <string name="more_farm_card_title">Ennimiro ya %1$s</string>
+    <string name="more_crop_stage_label">Ennyiriri y\'ebimera</string>
+    <string name="more_treatment_history">Ebyafaayo by\'eddagala</string>
+    <string name="more_treatment_history_sub">Laba okunoonya n\'eddagala eby\'edda</string>
+    <string name="more_language">Olulimi</string>
+    <string name="more_language_sub">Kyusa app yonna</string>
+    <string name="more_alerts">Obubaka bw\'enkuba n\'ekuuya</string>
+    <string name="more_alerts_sub">Weebazibwe nga obudde bubi bujja</string>
+    <string name="more_offline_data">Ebidde nga tolina net</string>
+    <string name="more_help">Obuyambi / Ebibuuzo</string>
+    <string name="more_help_sub">Nkuwa okuddamu n\'obuyambi</string>
+    <string name="more_support_call">Yita oba WhatsApp Obuyambi</string>
+    <string name="more_logout">Fuluma</string>
+    <string name="more_logout_confirm_title">Fuluma?</string>
+    <string name="more_logout_confirm_body">Onoowetaaga okuyingira nate.</string>
+
+    <!-- Crop stages -->
+    <string name="stage_seedling">Ensigo</string>
+    <string name="stage_flowering">Okukwata emimwa</string>
+    <string name="stage_fruiting">Okuzaala</string>
+    <string name="stage_harvest">Okukungula</string>
+
+    <!-- Varieties -->
+
+    <!-- Common -->
+    <string name="action_listen">Wulira</string>
+    <string name="action_stop">Yimiriza</string>
+    <string name="action_back">Ddayo</string>
+    <string name="action_edit">Kyusa</string>
+    <string name="label_offline">Tolina net</string>
+    <string name="step_of">Ennyiriri %1$d ku %2$d</string>
+
+    <!-- Priority -->
+    <string name="priority_do_today">Kola leero</string>
+    <string name="priority_this_week">Wiiki eno</string>
+    <string name="priority_can_wait">Nyumirira</string>
+    <string name="priority_avoid">Weewale</string>
+
+    <!-- Glossary -->
+
+    <!-- New screens (MT, needs human review) -->
+    <string name="action_ok">Kale</string>
+    <string name="action_refresh">Ddamu okuggyawo</string>
+    <string name="action_delete">Sazaamu</string>
+    <string name="action_view_history">Laba okukebera kwonna</string>
+    <string name="action_save">Tereka</string>
+    <string name="label_loading">Kitikka…</string>
+    <string name="label_not_available">Tekiriiyo</string>
+    <string name="label_confidence_band">Okukakasa kwa %1$s</string>
+    <string name="band_high">Waggulu</string>
+    <string name="band_moderate">Wakatikati</string>
+    <string name="band_inconclusive">Tekikakasika</string>
+    <string name="login_local_note">Akaunti yo ekkuumiddwa ku simu eno, kyetuva oyingira awatali net.</string>
+    <string name="login_busy">Oyingira…</string>
+    <string name="login_no_saved_account">Tewali akaunti ku simu eno. Weewandiise okusooka.</string>
+    <string name="register_busy">Tukwata akaunti…</string>
+    <string name="scan_photo_tips">Engeri y\'okufuna foto ennungi</string>
+    <string name="scan_tip_fill_frame">Shikiza ekilevu butereevu era kijjuze foto</string>
+    <string name="scan_tip_light">Kozesa omusana gwa butonde — yimirira mu kisi</string>
+    <string name="scan_tip_avoid_blur">Weewale foto ezitakaka oba enzirugavu</string>
+    <string name="scan_tip_avoid_wet">Tosala foto ya kilevu ekinyoro oba eky\'ettaka</string>
+    <string name="scan_take_photo">Kuba Foto</string>
+    <string name="scan_upload_gallery">Funa okuva mu Galale</string>
+    <string name="scan_analysing">Tukebera ekilevu kyo…</string>
+    <string name="scan_error_title">Tekisobose kukebera foto eno</string>
+    <string name="scan_examples">Eby\'okulabirako</string>
+    <string name="scan_good_rule">Ennyonnyola, emumuliiriza, ekilevu kijjuza foto</string>
+    <string name="scan_bad_rule">Etakaka, nzirugavu, oba wala nnyo</string>
+    <string name="scan_privacy_note">Ffoto zisigala ku simu yo.</string>
+    <string name="diagnosis_title">Ebyava mu kunoonya</string>
+    <string name="diagnosis_ranked_treatments">Eddagala mu nteekateeka</string>
+    <string name="diagnosis_tab_cultural">Eby\'obuwangwa</string>
+    <string name="diagnosis_not_found">Okukebera kuno tekukyaliiwo.</string>
+    <string name="diagnosis_effectiveness">Obusobozi</string>
+    <string name="diagnosis_cost">Ssente</string>
+    <string name="diagnosis_env_impact">Obukosefu bw\'obutonde</string>
+    <string name="diagnosis_method">Enkola</string>
+    <string name="diagnosis_duration">Obudde</string>
+    <string name="diagnosis_precautions">Eby\'okwekuuma</string>
+    <string name="diagnosis_tradeoffs">Ebizibu n\'ebirungi</string>
+    <string name="diagnosis_view_details">Laba ebisingawo</string>
+    <string name="diagnosis_apply_details">Engeri y\'okukozesa</string>
+    <string name="diagnosis_source">Ensibuko</string>
+    <string name="diagnosis_no_treatment">Tewali ddagala mu kika kino.</string>
+    <string name="diagnosis_severity">Obukakali: %1$s</string>
+    <string name="diagnosis_model">Model ku simu: %1$s</string>
+    <string name="diagnosis_top_predictions">Ebiva mu model</string>
+    <string name="diagnosis_score">%1$s · %2$d%%</string>
+    <string name="diagnosis_withdrawal">Okudda: ennaku %1$d</string>
+    <string name="diagnosis_effectiveness_value">%1$d / 5</string>
+    <string name="diagnosis_cost_value">UGX %1$s–%2$s</string>
+    <string name="history_title">Ebyafaayo by\'okukebera</string>
+    <string name="history_empty_title">Tewali kukebera nno</string>
+    <string name="history_empty_body">Okunoonya kwo kujja kulabika wano, era kukola awatali net.</string>
+    <string name="history_delete_title">Sazaamu okukebera kuno?</string>
+    <string name="history_delete_body">Foto n\'ebivaamu bijja kuggyibwa ku simu eno.</string>
+    <string name="weather_humidity">Obunyogovu %1$d%%</string>
+    <string name="weather_wind">Empewo %1$s km/h</string>
+    <string name="weather_rain_days">Ennaku z\'enkuba</string>
+    <string name="weather_dry_days">Ennaku ez\'ekuuya</string>
+    <string name="weather_no_data_title">Tewali data ya budde</string>
+    <string name="weather_no_data_body">Yungira ku net osoke odamu okuggyawo. Oluvannyuma obudde bukkuumibwa okukozesa awatali net.</string>
+    <string name="weather_refresh_failed">Tekisobose kuddamu okuggyawo obudde. Tulaga obudde obwasembayo okukuumibwa.</string>
+    <string name="weather_scroll_hint">sereza</string>
+    <string name="weather_advice_empty">Ebiragiro bijja okulabika ng\'obudde bumaze okuggibwa.</string>
+    <string name="more_offline_summary">Model n\'eddagala biri ku simu eno</string>
+    <string name="more_manage_offline">Ddukanya data awatali net</string>
+    <string name="more_support_body">Yogera n\'omukugu w\'ebirime mu disitulikiti yo ku by\'okunoonya.</string>
+    <string name="profile_title">Ebikwata ku nnimiro</string>
+    <string name="profile_phone_readonly">Namba ya simu ekozesebwa okuyingira era teyinza kukyusibwa wano.</string>
+    <string name="offline_title">Data awatali net</string>
+    <string name="offline_model_title">Model y\'ebulwadde</string>
+    <string name="offline_model_body">Eri mu app · Yetegefu awatali net</string>
+    <string name="offline_treatments_title">Ebiragiro by\'eddagala</string>
+    <string name="offline_treatments_body">Eddagala %1$d eterekeddwa ku simu eno</string>
+    <string name="offline_scans_title">Ebyafaayo by\'okukebera</string>
+    <string name="offline_scans_body">Okukebera %1$d kuterekeddwa ku simu eno</string>
+    <string name="offline_weather_title">Obudde obukuumiddwa</string>
+    <string name="offline_weather_body">Kiddibwamu: %1$s</string>
+    <string name="offline_weather_none">Tewali budde buterekeddwa</string>
+    <string name="offline_clear_title">Sazaamu ebyafaayo by\'okukebera?</string>
+    <string name="offline_clear_body">Ffoto zonna n\'ebivaamu bijja kuggyibwa ku simu eno.</string>
+    <string name="offline_note">KawaAI kikola awatali net oluvannyuma lw\'okuggyawo obudde omulundi ogusooka. Tewali kintu kiyisibwa ku net.</string>
+    <string name="help_title">Obuyambi / Ebibuuzo</string>
+    <string name="help_q1">Okukebera kukola kitya?</string>
+    <string name="help_a1">App ikozesa model etendekeddwa ku simu yo. Etunuulira foto y\'ekilevu era erondoola embeera ennya ze yatendekebwa: kiramu, kutu y\'ebilevu bya kawuwa, cercospora, ne phoma.</string>
+    <string name="help_q2">Lwaki ebivaamu tebikakasika?</string>
+    <string name="help_a2">Obukakafu obutono kiraga nti foto eyinza okuba etakaka, nzirugavu, oba si kilevu kya kawuwa. Ddamu okukuba foto mu musana omulungi ng\'ekilevu kijjuza foto.</string>
+    <string name="help_q3">Kikola awatali net?</string>
+    <string name="help_a3">Yee. Okukebera, ebyafaayo, eddagala n\'obudde obukuumiddwa bikola awatali net. Net yeetaagisa bw\'oba oyagala okuddamu okuggyawo obudde.</string>
+    <string name="help_q4">Kino kikya mu kifo ky\'omukugu w\'ebirime?</string>
+    <string name="help_a4">Nedda. Kkozesa ebivaamu ng\'okulungamya kw\'okwangu, era kakasa obulwadde obukulu n\'omukugu w\'ebirime mu disitulikiti yo nga tonnasasanya ssente ku ddagala.</string>
+    <string name="help_q5">Ffoto zange zigenda wa?</string>
+    <string name="help_a5">Ffoto zisigala mu kkuuma ky\'omu app ku simu yo. KawaAI teziyisa ku net.</string>
+    <string name="advice_mulch_later_title">Funika ettaka ku %1$s</string>
+    <string name="advice_mulch_later_reason">Enkuba etonnya leero — linda ettaka okukauka. Funika ettaka nga kawuuma okukuuma obunyogovu.</string>
+    <string name="advice_mulch_now_title">Funika ettaka wansi wa kawuwa</string>
+    <string name="advice_mulch_now_reason">Leero kawuuma — funika ettaka kaakano okukuuma obunyogovu bw\'ettaka nga ekuuya tennatuuka.</string>
+    <string name="advice_water_title">Wa amazzi ku nsimbo zo</string>
+    <string name="advice_water_reason">Ennaku %1$d ez\'ekuuya zijja. Wa amazzi ku makya okukendeeza okukala.</string>
+    <string name="advice_spray_later_title">Siga eddagala ku %1$s</string>
+    <string name="advice_spray_later_reason">Enkuba eraasa eddagala. Olunaku olulungi okusiga %1$s ye %2$s.</string>
+    <string name="advice_spray_flowering_title">Siga eddagala n\'obwegendereza — ekiseera ky\'emimwa</string>
+    <string name="advice_spray_flowering_reason">Weewale okusiga ku mimwa eguggule. Siga %1$s akawungeezi ng\'emimwa gisinze okuggala.</string>
+    <string name="advice_spray_now_title">Siga %1$s leero</string>
+    <string name="advice_spray_now_reason">Obudde bukawuuma — kiseera kirungi okusiga %1$s.</string>
+    <string name="advice_weed_title">Salira ennimiro yo omuddo</string>
+    <string name="advice_weed_reason">Kikendeeza okuvuganya ku birungo n\'amazzi.</string>
+    <string name="advice_dry_title">Ekuuya kijja — weetegekere kaakano</string>
+    <string name="advice_dry_reason">Ennaku %1$d ez\'ekuuya zisuubirwa. Funika ettaka era wa amazzi nga tennatuuka.</string>
+    <string name="advice_when_dry">nga kawuuma</string>
+    <string name="nav_home">Ewaka</string>
+    <string name="nav_scan">Kebera</string>
+    <string name="nav_weather">Obudde</string>
+    <string name="nav_more">Ebirala</string>
+    <string name="logo_desc">Akabonero ka KawaAI</string>
+    <string name="offline_banner_title">Tolina net</string>
+    <string name="offline_banner_body">Obudde buyinza okuba obw\'okuggyawo okusembayo. Okukebera n\'eddagala bikola.</string>
+    <string name="action_show_password">Laga ekisumuluzo</string>
+    <string name="action_hide_password">Kisa ekisumuluzo</string>
+    <string name="farmer_fallback">Omulimi</string>
+    <string name="status_treating">Tujjanjaba</string>
+    <string name="status_healthy">Kiramu</string>
+    <string name="scan_gallery_unavailable">Tewali app ya galale ya ffoto ku simu eno.</string>
+    <string name="scan_camera_unavailable">Tewali app ya kamera ku simu eno.</string>
+    <string name="treatment_biological">Eby\'obulamu</string>
+    <string name="treatment_chemical">Ebikemikali</string>
+    <string name="treatment_cultural">Eby\'obuwangwa</string>
+    <string name="weather_mixed_banner">Enkuba kaakano, ekuuya okuva %1$s. Funika ettaka ku %1$s nga ettaka kawuuma.</string>
+</resources>

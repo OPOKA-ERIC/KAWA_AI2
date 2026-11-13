@@ -2,74 +2,112 @@
 
 AI-assisted coffee pest and disease detection for Ugandan farmers.
 
-KawaAI helps a farmer photograph a coffee leaf (or describe symptoms), receive a likely pest or disease with a confidence level, and see ranked, sourced treatment options with cost, environmental impact, and safety precautions. A weather and activity advisor follows in Phase 2.
+KawaAI lets a farmer photograph a coffee leaf and receive a likely disease with a
+confidence level, ranked treatment options, and weather-aware activity advice.
+The MVP works offline for authentication, diagnosis, history, and cached weather.
 
-> **Status:** Phase 0 — project scaffold. The design and implementation blueprint is complete; the Android build starts next.
+> **Status:** Android MVP implemented. Debug build and lint pass (`0 errors`).
+> Backend/Supabase services remain future work; the app currently runs entirely
+> on-device.
 
 ## Design documentation
 
 | Document | Link |
 |---|---|
-| Design & implementation blueprint (v1.0, 54 pages) | [`docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf`](docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf) |
-| Full UI design board | [`docs/design-board.html`](docs/design-board.html) · [PNG](docs/assets/design-board.png) |
+| Design & implementation blueprint (v1.0) | [`docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf`](docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf) |
+| Full UI design board | [`docs/design-board.html`](docs/design-board.html) · [PDF](KawaAI%20—%20Full%20UI%20Design%20Board.pdf) · [PNG](docs/assets/design-board.png) |
 
-Read the blueprint before starting any feature. It is the single source of truth for architecture, screens, database schema, APIs, and the delivery roadmap.
+The blueprint describes the wider product target. Where it differs from the
+current implementation (local auth vs. Supabase, on-device inference vs. API),
+the Android code and [`android/README.md`](android/README.md) are authoritative.
 
 ## What the app does
 
-1. **Diagnose** — camera or gallery image, optional symptom checklist, confidence-aware result.
-2. **Treat** — ranked biological and chemical treatments with verified sources, cost in UGX, dosage, withdrawal period, and precautions.
-3. **Plan** — offline-first access to cached guidance, farm profile, history, and (Phase 2) district weather advice.
+1. **Diagnose** — camera or gallery image, on-device EfficientNetB0 inference over
+   `healthy`, `leaf_rust`, `cerscospora`, and `phoma`, with HIGH / MODERATE /
+   INCONCLUSIVE confidence bands.
+2. **Treat** — offline treatment catalog for each disease with type, active
+   ingredient, cost range, dosage, withdrawal period, and precautions.
+3. **Plan** — weather from Open-Meteo cached in Room, plus rules-based spraying,
+   mulching, watering, and weeding advice.
+4. **Track** — local account/session, farm profile, scan history, and offline
+   cache controls.
+
+No farmer, diagnosis, or weather data is fabricated: empty states are shown when
+real data is unavailable.
 
 ## Repository structure
 
 ```
-Kawa-AI/
+KawaAI/
 ├── docs/                  Design blueprint, UI board, and assets
-├── android/               Android app (Kotlin · Jetpack Compose · MVVM)
-│   └── app/src/main/java/com/kawaai/app/
-│       ├── core/          Design system, network, database, datastore, sync
-│       ├── data/          Repositories, Room DAOs, API clients, DTOs
-│       ├── domain/        Models, repository interfaces, use cases
-│       ├── navigation/    Type-safe routes and NavHost
-│       └── ui/            One package per screen
-├── backend/               FastAPI inference and recommendation service
-│   └── app/               api/v1, core, services, schemas, db
-├── supabase/              Postgres migrations and seed data
-├── ml/                    Training, evaluation, manifests, exports
-└── .github/workflows/     CI pipelines (added with the first buildable app)
+├── android/               Kotlin · Jetpack Compose · MVVM app
+│   └── app/src/main/
+│       ├── assets/         kawaai_disease_model.tflite
+│       ├── res/            strings (+ lg/nyn/sw), theme, xml configs
+│       └── java/com/kawaai/app/
+│           ├── core/       auth hashing, ML, datastore, DB, i18n, util
+│           ├── data/       repository implementations (auth, scan, weather…)
+│           ├── domain/     models and repository interfaces
+│           ├── navigation/ single NavHost route graph
+│           └── ui/         MainViewModel, components, screens, theme
+├── backend/               Reserved for the future FastAPI service
+├── supabase/              Reserved for future Postgres migrations
+├── ml/                    Training notes and evaluation layout
+├── models/                Trained model artifacts (Keras/H5/TFLite, plots)
+└── scripts/               Localization / maintenance helpers
 ```
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Android | Kotlin, Jetpack Compose, Material 3, MVVM, Hilt, Navigation Compose |
-| Auth & data | Supabase Auth (email/password), Postgres with RLS, Storage |
-| Offline | Room, DataStore, WorkManager |
-| Backend | Python 3.12, FastAPI, Uvicorn |
-| ML | PyTorch, torchvision (MobileNetV3 baseline) |
-| Images | CameraX, Android Photo Picker, Coil |
+| Android | Kotlin, Jetpack Compose, Material 3, Hilt, Navigation Compose |
+| On-device ML | LiteRT 1.4 (TensorFlow Lite Interpreter API), EfficientNetB0 (128×128×3) |
+| Local data | Room, DataStore, PBKDF2 local authentication |
+| Weather | Open-Meteo REST API, cached in Room for offline use |
+| Localization | English, Luganda (`lg`), Runyankole (`nyn`), Swahili (`sw`) |
 
 ## Getting started
 
-1. Read the [design document](docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf), starting with Sections 4–5 (screens) and 8–12 (engineering).
-2. **Android:** open `android/` in Android Studio (JDK 17, SDK 35). See [`android/README.md`](android/README.md).
-3. **Backend:** create a Python 3.12 virtual environment and install from `backend/requirements.txt` (added in Phase 4). See [`backend/README.md`](backend/README.md).
-4. **Database:** apply migrations with the Supabase CLI. See [`supabase/README.md`](supabase/README.md).
+1. Open **`android/`** (not the repository root) in Android Studio with JDK 17
+   and Android SDK 34+. See [`android/README.md`](android/README.md).
+2. Build the debug APK:
+
+   ```bash
+   cd android
+   JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew :app:assembleDebug
+   ```
+
+No Supabase project or backend server is required for the Android MVP.
+
+## Model
+
+- Source artifacts live in `models/`; the shipped asset is
+  `android/app/src/main/assets/kawaai_disease_model.tflite`.
+- Input: `128×128×3` float32, raw `0..255` values (normalization is built into
+  the model).
+- Output: 4-class softmax in the fixed order
+  `["cerscospora", "healthy", "leaf_rust", "phoma"]`.
+- Validation set: `kawaai_mvp_dataset` (4 classes × 7,500 images), kept outside
+  the repository.
 
 ## Data
 
-The training datasets are **not** stored in this repository. They contain about 61,871 image files across five classes, with 102 known unreadable files. Dataset manifests, split definitions, and model weights are tracked separately as described in Section 13 of the blueprint.
+Training datasets are **not** stored in this repository. Dataset manifests,
+split definitions, and model weights are tracked separately. Model binaries are
+committed only where required for the offline Android MVP.
 
 ## Working conventions
 
 - Branch from `main`: `feat/<scope>`, `fix/<scope>`, `docs/<scope>`.
-- Keep commits small and descriptive, e.g. `feat(scan): add camera capture and image compression`.
-- Never commit secrets, `local.properties`, service-role keys, datasets, or model binaries.
-- Every feature must handle loading, empty, offline, and error states.
-- Treatment content requires a verified source before it is displayed to farmers.
+- Keep commits small and descriptive.
+- Never commit secrets, `local.properties`, service-role keys, or datasets.
+- Every screen must handle loading, empty, offline, and error states.
+- Treatment content requires a verified source before it is shown to farmers.
+- UI text must come from `strings.xml`; new locales need native review.
 
 ## Confidentiality
 
-This repository is private. Do not redistribute farmer data, credentials, or the design blueprint outside the project team without approval.
+This repository is private. Do not redistribute farmer data, credentials, or the
+design blueprint outside the project team without approval.

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MACHINE-TRANSLATED via Sunbird AI (eng→swa). Needs human review.
+  Run scripts/translate_strings.py to regenerate.
+  Glossary overrides (do NOT change these without agronomist sign-off):
+    leaf_rust   → Kutu ya majani ya kahawa
+    mulching    → kuweka matandazo
+    spraying    → kunyunyizia dawa
+    flowering   → maua / kutoa maua
+    treatment   → matibabu / dawa
+-->
+<resources>
+    <string name="app_name">KawaAI</string>
+
+    <!-- Landing -->
+    <string name="landing_headline">Gundua ugonjwa wa kahawa mapema.\nOkoa mavuno yako.</string>
+    <string name="landing_step_scan">Changanua</string>
+    <string name="landing_step_scan_caption">Piga picha</string>
+    <string name="landing_step_diagnose">Chunguza</string>
+    <string name="landing_step_diagnose_caption">Jua tatizo</string>
+    <string name="landing_step_treat">Tibu</string>
+    <string name="landing_step_treat_caption">Pata dawa</string>
+    <string name="landing_get_started">Anza</string>
+    <string name="landing_log_in">Ingia</string>
+    <string name="landing_footer">Inafanya kazi bila mtandao · Bure kwa wakulima</string>
+    <string name="landing_language_sheet_title">Chagua lugha yako</string>
+
+    <!-- Language names -->
+    <string name="lang_english">Kiingereza</string>
+    <string name="lang_luganda">Luganda</string>
+    <string name="lang_runyankole">Runyankole</string>
+    <string name="lang_swahili">Kiswahili</string>
+
+    <!-- Auth -->
+    <string name="label_phone_number">Nambari ya simu</string>
+    <string name="label_phone_placeholder">7XX XXX XXX</string>
+    <string name="label_password">Nenosiri</string>
+    <string name="label_pin_4digit">PIN ya nambari 4</string>
+    <string name="label_use_pin">Tumia PIN</string>
+    <string name="label_use_password">Tumia nenosiri</string>
+    <string name="error_phone_digits">Nambari ya simu inapaswa kuwa na tarakimu 9–10</string>
+    <string name="error_password_length">Nenosiri lazima iwe na herufi 8 au zaidi</string>
+    <string name="error_passwords_no_match">Nenosiri hazifanani</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Maamuzi bora kwa mashamba ya kahawa yenye afya.</string>
+    <string name="login_button">Ingia</string>
+    <string name="login_no_account">Huna akaunti? </string>
+    <string name="login_register_link">Jisajili</string>
+    <string name="action_cancel">Ghairi</string>
+
+    <!-- Register -->
+    <string name="register_title">Fungua Akaunti</string>
+    <string name="register_step1_heading">Hatua 1: Jina lako na simu</string>
+    <string name="register_step2_heading">Hatua 2: Shamba lako</string>
+    <string name="register_step3_heading">Hatua 3: Linda akaunti yako</string>
+    <string name="label_full_name">Jina kamili</string>
+    <string name="placeholder_full_name">Ingiza jina lako kamili</string>
+    <string name="label_district">Wilaya</string>
+    <string name="placeholder_district_search">Tafuta wilaya…</string>
+    <string name="label_farm_size">Ukubwa wa shamba (Ekari)</string>
+    <string name="label_coffee_variety">Aina ya kahawa</string>
+    <string name="label_pin_faster">PIN ya nambari 4 (kuingia haraka)</string>
+    <string name="placeholder_create_password">Unda nenosiri</string>
+    <string name="placeholder_confirm_password">Thibitisha nenosiri</string>
+    <string name="action_next">Endelea</string>
+    <string name="action_create_account">Fungua Akaunti</string>
+    <string name="register_have_account">Una akaunti? </string>
+    <string name="register_login_link">Ingia</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Habari, %1$s</string>
+    <string name="home_scan_leaf">Changanua Jani</string>
+    <string name="home_todays_weather">Hali ya hewa leo</string>
+    <string name="home_recent_diagnosis">Uchunguzi wa hivi karibuni</string>
+    <string name="home_no_diagnosis_title">Hakuna uchunguzi bado</string>
+    <string name="home_no_diagnosis_subtitle">Bonyeza Changanua Jani kukagua jani lako la kwanza.</string>
+    <string name="home_next_step">Hatua inayofuata: %1$s</string>
+    <string name="home_best_spray_day">Siku nzuri ya kunyunyizia: %1$s</string>
+    <string name="home_todays_advice">Ushauri wa shamba wa leo</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Changanua Jani</string>
+    <string name="scan_tip">Shikilia jani imara mahali penye mwanga mzuri</string>
+    <string name="scan_good_example">Picha nzuri</string>
+    <string name="scan_bad_example">Picha mbaya</string>
+
+    <!-- Diagnosis -->
+    <string name="diagnosis_tab_biological">Kibiolojia</string>
+    <string name="diagnosis_tab_chemical">Kemikali</string>
+    <string name="diagnosis_days_ago">Siku %1$d zilizopita</string>
+
+    <!-- Weather -->
+    <string name="weather_title">Utabiri wa hali ya hewa</string>
+    <string name="weather_updated">Imesasishwa %1$s</string>
+    <string name="weather_rain">Mvua</string>
+    <string name="weather_dry">Kavu</string>
+    <string name="weather_advice_title">Ushauri wa shamba</string>
+
+    <!-- More -->
+    <string name="more_title">Zaidi</string>
+    <string name="more_farm_card_title">Shamba la %1$s</string>
+    <string name="more_crop_stage_label">Hatua ya mazao</string>
+    <string name="more_treatment_history">Historia ya matibabu</string>
+    <string name="more_treatment_history_sub">Angalia uchunguzi na matibabu ya zamani</string>
+    <string name="more_language">Lugha</string>
+    <string name="more_language_sub">Hubadilisha programu nzima</string>
+    <string name="more_alerts">Arifa za mvua na ukame</string>
+    <string name="more_alerts_sub">Pata arifa kabla ya hali mbaya ya hewa</string>
+    <string name="more_offline_data">Data ya nje ya mtandao</string>
+    <string name="more_help">Msaada / Maswali</string>
+    <string name="more_help_sub">Pata majibu na msaada</string>
+    <string name="more_support_call">Piga simu au WhatsApp Msaada</string>
+    <string name="more_logout">Toka</string>
+    <string name="more_logout_confirm_title">Toka?</string>
+    <string name="more_logout_confirm_body">Utahitaji kuingia tena.</string>
+
+    <!-- Crop stages -->
+    <string name="stage_seedling">Mche</string>
+    <string name="stage_flowering">Maua</string>
+    <string name="stage_fruiting">Matunda</string>
+    <string name="stage_harvest">Mavuno</string>
+
+    <!-- Varieties -->
+
+    <!-- Common -->
+    <string name="action_listen">Sikiliza</string>
+    <string name="action_stop">Simama</string>
+    <string name="action_back">Rudi</string>
+    <string name="action_edit">Hariri</string>
+    <string name="label_offline">Bila mtandao</string>
+    <string name="step_of">Hatua %1$d ya %2$d</string>
+
+    <!-- Priority -->
+    <string name="priority_do_today">Fanya leo</string>
+    <string name="priority_this_week">Wiki hii</string>
+    <string name="priority_can_wait">Inaweza kusubiri</string>
+    <string name="priority_avoid">Epuka</string>
+
+    <!-- Glossary -->
+
+    <!-- New screens (MT, needs human review) -->
+    <string name="action_ok">Sawa</string>
+    <string name="action_refresh">Sasisha</string>
+    <string name="action_delete">Futa</string>
+    <string name="action_view_history">Ona uchunguzi wote</string>
+    <string name="action_save">Hifadhi</string>
+    <string name="label_loading">Inapakia…</string>
+    <string name="label_not_available">Haipatikani</string>
+    <string name="label_confidence_band">Uhakika wa %1$s</string>
+    <string name="band_high">Juu</string>
+    <string name="band_moderate">Wastani</string>
+    <string name="band_inconclusive">Haijakamilika</string>
+    <string name="login_local_note">Akaunti yako imehifadhiwa kwenye simu hii, kwa hiyo unaweza kuingia bila mtandao.</string>
+    <string name="login_busy">Inaingia…</string>
+    <string name="login_no_saved_account">Hakuna akaunti kwenye simu hii bado. Jisajili kwanza.</string>
+    <string name="register_busy">Inatengeneza akaunti…</string>
+    <string name="scan_photo_tips">Jinsi ya kupata picha nzuri</string>
+    <string name="scan_tip_fill_frame">Shikilia jani tambarare na lijaze fremu</string>
+    <string name="scan_tip_light">Tumia mwanga wa asili — simama kivulini</string>
+    <string name="scan_tip_avoid_blur">Epuka picha zisizo wazi au nyeusi</string>
+    <string name="scan_tip_avoid_wet">Usichanganue jani lenye maji au matope</string>
+    <string name="scan_take_photo">Piga Picha</string>
+    <string name="scan_upload_gallery">Pakia kutoka Matunzio</string>
+    <string name="scan_analysing">Inachanganua jani lako…</string>
+    <string name="scan_error_title">Haikuweza kuchanganua picha hii</string>
+    <string name="scan_examples">Mifano</string>
+    <string name="scan_good_rule">Wazi, mwanga mzuri, jani linajaza fremu</string>
+    <string name="scan_bad_rule">Isiyo wazi, nyeusi, au mbali sana</string>
+    <string name="scan_privacy_note">Picha zinabaki kwenye simu yako.</string>
+    <string name="diagnosis_title">Matokeo ya Uchunguzi</string>
+    <string name="diagnosis_ranked_treatments">Matibabu yaliyopangwa</string>
+    <string name="diagnosis_tab_cultural">Kitamaduni</string>
+    <string name="diagnosis_not_found">Uchunguzi huu haupatikani tena.</string>
+    <string name="diagnosis_effectiveness">Ufanisi</string>
+    <string name="diagnosis_cost">Gharama</string>
+    <string name="diagnosis_env_impact">Athari kwa Mazingira</string>
+    <string name="diagnosis_method">Njia</string>
+    <string name="diagnosis_duration">Muda</string>
+    <string name="diagnosis_precautions">Tahadhari</string>
+    <string name="diagnosis_tradeoffs">Faida na hasara</string>
+    <string name="diagnosis_view_details">Ona maelezo</string>
+    <string name="diagnosis_apply_details">Jinsi ya kutumia</string>
+    <string name="diagnosis_source">Chanzo</string>
+    <string name="diagnosis_no_treatment">Hakuna matibabu yaliyoorodheshwa kwa kundi hili.</string>
+    <string name="diagnosis_severity">Ukali: %1$s</string>
+    <string name="diagnosis_model">Modeli kwenye simu: %1$s</string>
+    <string name="diagnosis_top_predictions">Matokeo ya modeli</string>
+    <string name="diagnosis_score">%1$s · %2$d%%</string>
+    <string name="diagnosis_withdrawal">Kusubiri: siku %1$d</string>
+    <string name="diagnosis_effectiveness_value">%1$d / 5</string>
+    <string name="diagnosis_cost_value">UGX %1$s–%2$s</string>
+    <string name="history_title">Historia ya Uchunguzi</string>
+    <string name="history_empty_title">Hakuna uchunguzi bado</string>
+    <string name="history_empty_body">Uchunguzi wako utaonekana hapa, na unafanya kazi bila mtandao.</string>
+    <string name="history_delete_title">Futa uchunguzi huu?</string>
+    <string name="history_delete_body">Picha na matokeo yataondolewa kwenye simu hii.</string>
+    <string name="weather_humidity">Unyevu %1$d%%</string>
+    <string name="weather_wind">Upepo %1$s km/h</string>
+    <string name="weather_rain_days">Siku za mvua</string>
+    <string name="weather_dry_days">Siku kavu</string>
+    <string name="weather_no_data_title">Hakuna data ya hali ya hewa bado</string>
+    <string name="weather_no_data_body">Unganisha kwenye mtandao na usasishe mara moja. Utabiri utahifadhiwa kwa matumizi bila mtandao.</string>
+    <string name="weather_refresh_failed">Haikuweza kusasisha hali ya hewa. Inaonyesha utabiri wa mwisho uliohifadhiwa.</string>
+    <string name="weather_scroll_hint">sogeza</string>
+    <string name="weather_advice_empty">Ushauri utaonekana baada ya hali ya hewa kupakuliwa.</string>
+    <string name="more_offline_summary">Modeli na matibabu tayari viko kwenye simu hii</string>
+    <string name="more_manage_offline">Dhibiti data ya nje ya mtandao</string>
+    <string name="more_support_body">Zungumza na afisa ugani wa kahawa wa wilaya yako kwa msaada wa uchunguzi.</string>
+    <string name="profile_title">Wasifu wa Shamba</string>
+    <string name="profile_phone_readonly">Nambari ya simu hutumika kuingia na haiwezi kubadilishwa hapa.</string>
+    <string name="offline_title">Data ya Nje ya Mtandao</string>
+    <string name="offline_model_title">Modeli ya magonjwa</string>
+    <string name="offline_model_body">Imejumuishwa na programu · Tayari bila mtandao</string>
+    <string name="offline_treatments_title">Mwongozo wa matibabu</string>
+    <string name="offline_treatments_body">Matibabu %1$d yamehifadhiwa kwenye simu hii</string>
+    <string name="offline_scans_title">Historia ya uchunguzi</string>
+    <string name="offline_scans_body">Uchunguzi %1$d umehifadhiwa kwenye simu hii</string>
+    <string name="offline_weather_title">Akiba ya hali ya hewa</string>
+    <string name="offline_weather_body">Ilisasishwa mwisho: %1$s</string>
+    <string name="offline_weather_none">Hakuna utabiri uliohifadhiwa bado</string>
+    <string name="offline_clear_title">Futa historia ya uchunguzi?</string>
+    <string name="offline_clear_body">Picha na matokeo yote yaliyohifadhiwa yataondolewa kwenye simu hii.</string>
+    <string name="offline_note">KawaAI hufanya kazi bila mtandao baada ya kusasisha hali ya hewa mara ya kwanza. Hakuna kinachopakiwa.</string>
+    <string name="help_title">Msaada / Maswali</string>
+    <string name="help_q1">Uchanganuzi hufanyaje kazi?</string>
+    <string name="help_a1">Programu huendesha modeli iliyofunzwa kwenye simu yako. Huangalia picha ya jani na kupanga hali nne ilizofunzwa: afya, kutu ya majani ya kahawa, cercospora, na phoma.</string>
+    <string name="help_q2">Kwa nini matokeo hayajakamilika?</string>
+    <string name="help_a2">Uhakika mdogo humaanisha picha inaweza kuwa isiyo wazi, nyeusi, au si jani la kahawa. Piga picha tena kwenye mwanga mzuri huku jani likijaza fremu.</string>
+    <string name="help_q3">Inafanya kazi bila mtandao?</string>
+    <string name="help_a3">Ndiyo. Uchanganuzi, historia, matibabu, na hali ya hewa iliyohifadhiwa hufanya kazi bila mtandao. Mtandao unahitajika tu kusasisha utabiri.</string>
+    <string name="help_q4">Je, hii inachukua nafasi ya mtaalamu wa kilimo?</string>
+    <string name="help_a4">Hapana. Tumia matokeo kama mwongozo wa mapema na uthibitishe milipuko mikubwa na afisa ugani wa kahawa wa wilaya yako kabla ya kutumia pesa kwenye kemikali.</string>
+    <string name="help_q5">Picha zangu huenda wapi?</string>
+    <string name="help_a5">Picha hubaki kwenye hifadhi ya faragha ya programu hii kwenye simu yako. KawaAI haizipaki.</string>
+    <string name="advice_mulch_later_title">Weka matandazo tarehe %1$s</string>
+    <string name="advice_mulch_later_reason">Mvua imenyesha leo — subiri ardhi ikauke. Weka matandazo ardhi ikiwa kavu ili kuhifadhi unyevu.</string>
+    <string name="advice_mulch_now_title">Weka matandazo chini ya kahawa</string>
+    <string name="advice_mulch_now_reason">Leo ni kavu — weka matandazo sasa ili kuhifadhi unyevu kabla ya kipindi cha ukame.</string>
+    <string name="advice_water_title">Mwagilia miche yako</string>
+    <string name="advice_water_reason">Siku %1$d kavu zinakuja. Mwagilia asubuhi ili kupunguza uvukizi.</string>
+    <string name="advice_spray_later_title">Nyunyizia tarehe %1$s</string>
+    <string name="advice_spray_later_reason">Mvua huosha kemikali. Siku bora ya kutumia %1$s ni %2$s.</string>
+    <string name="advice_spray_flowering_title">Nyunyizia kwa uangalifu — hatua ya maua</string>
+    <string name="advice_spray_flowering_reason">Epuka kunyunyizia maua yaliyofunguka. Tumia %1$s jioni maua yanapofunga.</string>
+    <string name="advice_spray_now_title">Tumia %1$s leo</string>
+    <string name="advice_spray_now_reason">Hali ni kavu — wakati mzuri wa kutumia %1$s.</string>
+    <string name="advice_weed_title">Panguza magugu shambani</string>
+    <string name="advice_weed_reason">Hupunguza ushindani wa virutubisho na maji.</string>
+    <string name="advice_dry_title">Kipindi cha ukame kinakuja — jiandae sasa</string>
+    <string name="advice_dry_reason">Siku %1$d kavu zinatarajiwa. Weka matandazo na mwagilia kabla ya kuanza.</string>
+    <string name="advice_when_dry">ardhi ikiwa kavu</string>
+    <string name="nav_home">Nyumbani</string>
+    <string name="nav_scan">Changanua</string>
+    <string name="nav_weather">Hali ya hewa</string>
+    <string name="nav_more">Zaidi</string>
+    <string name="logo_desc">Nembo ya KawaAI</string>
+    <string name="offline_banner_title">Huna mtandao</string>
+    <string name="offline_banner_body">Hali ya hewa inaweza kuwa ya utabiri wa mwisho uliohifadhiwa. Uchanganuzi na matibabu bado hufanya kazi.</string>
+    <string name="action_show_password">Onyesha nenosiri</string>
+    <string name="action_hide_password">Ficha nenosiri</string>
+    <string name="farmer_fallback">Mkulima</string>
+    <string name="status_treating">Inatibiwa</string>
+    <string name="status_healthy">Yenye afya</string>
+    <string name="scan_gallery_unavailable">Hakuna programu ya matunzio ya picha kwenye simu hii.</string>
+    <string name="scan_camera_unavailable">Hakuna programu ya kamera kwenye simu hii.</string>
+    <string name="treatment_biological">Kibiolojia</string>
+    <string name="treatment_chemical">Kemikali</string>
+    <string name="treatment_cultural">Kitamaduni</string>
+    <string name="weather_mixed_banner">Mvua sasa, kavu kuanzia %1$s. Weka matandazo tarehe %1$s ardhi ikiwa kavu.</string>
+</resources>

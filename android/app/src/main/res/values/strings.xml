@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KawaAI</string>
+
+    <!-- ── Landing ─────────────────────────────────────────────────────── -->
+    <string name="landing_headline">Spot coffee disease early.\nSave your harvest.</string>
+    <string name="landing_step_scan">Scan</string>
+    <string name="landing_step_scan_caption">Take a photo</string>
+    <string name="landing_step_diagnose">Diagnose</string>
+    <string name="landing_step_diagnose_caption">Know the problem</string>
+    <string name="landing_step_treat">Treat</string>
+    <string name="landing_step_treat_caption">Get the cure</string>
+    <string name="landing_get_started">Get Started</string>
+    <string name="landing_log_in">Log In</string>
+    <string name="landing_footer">Works offline · Free for farmers</string>
+    <string name="landing_language_sheet_title">Choose your language</string>
+
+    <!-- ── Language names ──────────────────────────────────────────────── -->
+    <string name="lang_english">English</string>
+    <string name="lang_luganda">Luganda</string>
+    <string name="lang_runyankole">Runyankole</string>
+    <string name="lang_swahili">Swahili</string>
+
+    <!-- ── Auth — shared ───────────────────────────────────────────────── -->
+    <string name="label_phone_number">Phone Number</string>
+    <string name="label_phone_placeholder">7XX XXX XXX</string>
+    <string name="label_password">Password</string>
+    <string name="label_pin_4digit">4-Digit PIN</string>
+    <string name="label_use_pin">Use PIN instead</string>
+    <string name="label_use_password">Use password instead</string>
+    <string name="error_phone_digits">Phone number should have 9–10 digits</string>
+    <string name="error_password_length">Password must be at least 8 characters</string>
+    <string name="error_passwords_no_match">Passwords do not match</string>
+
+    <!-- ── Login ───────────────────────────────────────────────────────── -->
+    <string name="login_tagline">Better decisions for healthier coffee farms.</string>
+    <string name="login_button">Log In</string>
+    <string name="login_no_account">Don\'t have an account? </string>
+    <string name="login_register_link">Register</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- ── Register ────────────────────────────────────────────────────── -->
+    <string name="register_title">Create Account</string>
+    <string name="register_step1_heading">Step 1: Your name and phone</string>
+    <string name="register_step2_heading">Step 2: Your farm</string>
+    <string name="register_step3_heading">Step 3: Secure your account</string>
+    <string name="label_full_name">Full Name</string>
+    <string name="placeholder_full_name">Enter your full name</string>
+    <string name="label_district">District</string>
+    <string name="placeholder_district_search">Search district…</string>
+    <string name="label_farm_size">Farm Size (Acres)</string>
+    <string name="label_coffee_variety">Coffee Variety</string>
+    <string name="label_pin_faster">4-Digit PIN (faster login)</string>
+    <string name="placeholder_create_password">Create a password</string>
+    <string name="placeholder_confirm_password">Confirm your password</string>
+    <string name="action_next">Next</string>
+    <string name="action_create_account">Create Account</string>
+    <string name="register_have_account">Already have an account? </string>
+    <string name="register_login_link">Log In</string>
+
+    <!-- ── Home ────────────────────────────────────────────────────────── -->
+    <string name="home_greeting">Hello, %1$s</string>
+    <string name="home_scan_leaf">Scan Leaf</string>
+    <string name="home_todays_weather">Today\'s Weather</string>
+    <string name="home_recent_diagnosis">Recent Diagnosis</string>
+    <string name="home_no_diagnosis_title">No diagnosis yet</string>
+    <string name="home_no_diagnosis_subtitle">Tap Scan Leaf to check your first coffee leaf.</string>
+    <string name="home_next_step">Next step: %1$s</string>
+    <string name="home_best_spray_day">Best spray day: %1$s</string>
+    <string name="home_todays_advice">Today\'s Farm Advice</string>
+
+    <!-- ── Scan ────────────────────────────────────────────────────────── -->
+    <string name="scan_title">Scan a Leaf</string>
+    <string name="scan_tip">Hold the leaf steady in good light</string>
+    <string name="scan_good_example">Good photo</string>
+    <string name="scan_bad_example">Bad photo</string>
+
+    <!-- ── Diagnosis ───────────────────────────────────────────────────── -->
+    <string name="diagnosis_tab_biological">Biological</string>
+    <string name="diagnosis_tab_chemical">Chemical</string>
+    <string name="diagnosis_days_ago">%1$d days ago</string>
+
+    <!-- ── Weather ─────────────────────────────────────────────────────── -->
+    <string name="weather_title">Weather Forecast</string>
+    <string name="weather_updated">Updated %1$s</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_dry">Dry</string>
+    <string name="weather_advice_title">Farm Advice</string>
+
+    <!-- ── More ────────────────────────────────────────────────────────── -->
+    <string name="more_title">More</string>
+    <string name="more_farm_card_title">%1$s\'s Farm</string>
+    <string name="more_crop_stage_label">Crop stage</string>
+    <string name="more_treatment_history">Treatment History</string>
+    <string name="more_treatment_history_sub">See past diagnoses and treatments</string>
+    <string name="more_language">Language</string>
+    <string name="more_language_sub">Changes the whole app</string>
+    <string name="more_alerts">Rain &amp; Dry-spell Alerts</string>
+    <string name="more_alerts_sub">Get notified before bad weather</string>
+    <string name="more_offline_data">Offline Data</string>
+    <string name="more_help">Help / FAQ</string>
+    <string name="more_help_sub">Get answers and support</string>
+    <string name="more_support_call">Call or WhatsApp Support</string>
+    <string name="more_logout">Log Out</string>
+    <string name="more_logout_confirm_title">Log Out?</string>
+    <string name="more_logout_confirm_body">You will need to log in again.</string>
+
+    <!-- ── Crop stages ─────────────────────────────────────────────────── -->
+    <string name="stage_seedling">Seedling</string>
+    <string name="stage_flowering">Flowering</string>
+    <string name="stage_fruiting">Fruiting</string>
+    <string name="stage_harvest">Harvest</string>
+
+    <!-- ── Coffee varieties ────────────────────────────────────────────── -->
+
+    <!-- ── Common actions ──────────────────────────────────────────────── -->
+    <string name="action_listen">Listen</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_back">Back</string>
+    <string name="action_edit">Edit</string>
+    <string name="label_offline">Offline</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+
+    <!-- ── Priority tags ───────────────────────────────────────────────── -->
+    <string name="priority_do_today">Do today</string>
+    <string name="priority_this_week">This week</string>
+    <string name="priority_can_wait">Can wait</string>
+    <string name="priority_avoid">Avoid</string>
+
+    <!-- ── Glossary (coffee terms — reviewers may override translations) ── -->
+    <!-- GLOSSARY: leaf_rust = Coffee Leaf Rust (Hemileia vastatrix) -->
+    <!-- GLOSSARY: mulching = covering soil with organic material to retain moisture -->
+    <!-- GLOSSARY: spraying = applying pesticide/fungicide to leaves -->
+    <!-- GLOSSARY: flowering = stage when coffee plant produces flowers -->
+    <!-- GLOSSARY: treatment = the recommended remedy for a diagnosed disease -->
+
+    <!-- ── Added: functional screens ─────────────────────────────────── -->
+    <string name="action_ok">OK</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_view_history">View all scans</string>
+    <string name="action_save">Save</string>
+    <string name="label_loading">Loading…</string>
+    <string name="label_not_available">Not available</string>
+    <string name="label_confidence_band">%1$s confidence</string>
+    <string name="band_high">High</string>
+    <string name="band_moderate">Moderate</string>
+    <string name="band_inconclusive">Inconclusive</string>
+
+    <!-- Login additions -->
+    <string name="login_local_note">Your account is stored on this phone, so login works without internet.</string>
+    <string name="login_busy">Logging in…</string>
+    <string name="login_no_saved_account">No account on this phone yet. Register first.</string>
+
+    <!-- Register additions -->
+    <string name="register_busy">Creating account…</string>
+
+    <!-- Scan additions -->
+    <string name="scan_photo_tips">How to get a good photo</string>
+    <string name="scan_tip_fill_frame">Hold the leaf flat and fill the frame</string>
+    <string name="scan_tip_light">Use natural light — stand in the shade</string>
+    <string name="scan_tip_avoid_blur">Avoid blurry or dark photos</string>
+    <string name="scan_tip_avoid_wet">Do not scan a wet or muddy leaf</string>
+    <string name="scan_take_photo">Take Photo</string>
+    <string name="scan_upload_gallery">Upload from Gallery</string>
+    <string name="scan_analysing">Analysing your leaf…</string>
+    <string name="scan_error_title">Could not scan this photo</string>
+    <string name="scan_examples">Examples</string>
+    <string name="scan_good_rule">Clear, well-lit, leaf fills frame</string>
+    <string name="scan_bad_rule">Blurry, dark, or too far away</string>
+    <string name="scan_privacy_note">Photos stay on your phone.</string>
+
+    <!-- Diagnosis additions -->
+    <string name="diagnosis_title">Diagnosis Result</string>
+    <string name="diagnosis_ranked_treatments">Ranked Treatments</string>
+    <string name="diagnosis_tab_cultural">Cultural</string>
+    <string name="diagnosis_not_found">This scan is no longer available.</string>
+    <string name="diagnosis_effectiveness">Effectiveness</string>
+    <string name="diagnosis_cost">Cost</string>
+    <string name="diagnosis_env_impact">Env. Impact</string>
+    <string name="diagnosis_method">Method</string>
+    <string name="diagnosis_duration">Duration</string>
+    <string name="diagnosis_precautions">Precautions</string>
+    <string name="diagnosis_tradeoffs">Tradeoffs</string>
+    <string name="diagnosis_view_details">View details</string>
+    <string name="diagnosis_apply_details">How to apply</string>
+    <string name="diagnosis_source">Source</string>
+    <string name="diagnosis_no_treatment">No treatment is listed for this category.</string>
+    <string name="diagnosis_severity">Severity: %1$s</string>
+    <string name="diagnosis_model">On-device model: %1$s</string>
+    <string name="diagnosis_top_predictions">Model results</string>
+    <string name="diagnosis_score">%1$s · %2$d%%</string>
+    <string name="diagnosis_withdrawal">Withdrawal: %1$d days</string>
+    <string name="diagnosis_effectiveness_value">%1$d / 5</string>
+    <string name="diagnosis_cost_value">UGX %1$s–%2$s</string>
+
+    <!-- History -->
+    <string name="history_title">Scan History</string>
+    <string name="history_empty_title">No scans yet</string>
+    <string name="history_empty_body">Your diagnoses will appear here, and they work offline.</string>
+    <string name="history_delete_title">Delete this scan?</string>
+    <string name="history_delete_body">The photo and result will be removed from this phone.</string>
+
+    <!-- Weather additions -->
+    <string name="weather_humidity">Humidity %1$d%%</string>
+    <string name="weather_wind">Wind %1$s km/h</string>
+    <string name="weather_rain_days">Rain days</string>
+    <string name="weather_dry_days">Dry days</string>
+    <string name="weather_no_data_title">No weather data yet</string>
+    <string name="weather_no_data_body">Connect to the internet and refresh once. The forecast is then cached for offline use.</string>
+    <string name="weather_refresh_failed">Could not refresh weather. Showing the last saved forecast.</string>
+    <string name="weather_scroll_hint">scroll</string>
+    <string name="weather_advice_empty">Advice appears after weather is downloaded.</string>
+
+    <!-- More additions -->
+    <string name="more_offline_summary">Model and treatments are already on this phone</string>
+    <string name="more_manage_offline">Manage offline data</string>
+    <string name="more_support_body">Talk to your district coffee extension officer for help with a diagnosis.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Farm Profile</string>
+    <string name="profile_phone_readonly">Phone number is used to log in and cannot be changed here.</string>
+
+    <!-- Offline data -->
+    <string name="offline_title">Offline Data</string>
+    <string name="offline_model_title">Disease model</string>
+    <string name="offline_model_body">Bundled with the app · Ready offline</string>
+    <string name="offline_treatments_title">Treatment guidance</string>
+    <string name="offline_treatments_body">%1$d treatments saved on this phone</string>
+    <string name="offline_scans_title">Scan history</string>
+    <string name="offline_scans_body">%1$d scans saved on this phone</string>
+    <string name="offline_weather_title">Weather cache</string>
+    <string name="offline_weather_body">Last updated: %1$s</string>
+    <string name="offline_weather_none">No forecast saved yet</string>
+    <string name="offline_clear_title">Clear scan history?</string>
+    <string name="offline_clear_body">All saved photos and results will be deleted from this phone.</string>
+    <string name="offline_note">KawaAI runs fully offline after the first weather refresh. Nothing is uploaded.</string>
+
+    <!-- Help -->
+    <string name="help_title">Help / FAQ</string>
+    <string name="help_q1">How does the scan work?</string>
+    <string name="help_a1">The app runs a trained model on your phone. It looks at the leaf photo and ranks the four conditions it was trained on: healthy, coffee leaf rust, cercospora leaf spot, and phoma leaf spot.</string>
+    <string name="help_q2">Why is the result inconclusive?</string>
+    <string name="help_a2">A low confidence score means the photo may be blurry, too dark, or not a coffee leaf. Retake the photo in good light with the leaf filling the frame.</string>
+    <string name="help_q3">Does it work without internet?</string>
+    <string name="help_a3">Yes. Scanning, history, treatments, and saved weather work offline. Internet is only needed to refresh the weather forecast.</string>
+    <string name="help_q4">Is this a replacement for an agronomist?</string>
+    <string name="help_a4">No. Use the result as early guidance and confirm serious outbreaks with your district coffee extension officer before spending money on chemicals.</string>
+    <string name="help_q5">Where do my photos go?</string>
+    <string name="help_a5">Photos stay in this app\'s private storage on your phone. KawaAI does not upload them.</string>
+
+    <!-- Advice (localized rules engine) -->
+    <string name="advice_mulch_later_title">Mulch on %1$s</string>
+    <string name="advice_mulch_later_reason">Rain today — wait for dry ground. Mulch when soil is dry to keep moisture in.</string>
+    <string name="advice_mulch_now_title">Mulch your coffee base</string>
+    <string name="advice_mulch_now_reason">Dry today — mulch now to keep soil moisture before the dry spell.</string>
+    <string name="advice_water_title">Water your seedlings</string>
+    <string name="advice_water_reason">%1$d dry days ahead. Water in the morning to reduce evaporation.</string>
+    <string name="advice_spray_later_title">Spray on %1$s</string>
+    <string name="advice_spray_later_reason">Rain washes off chemicals. Best day to apply %1$s is %2$s.</string>
+    <string name="advice_spray_flowering_title">Spray carefully — flowering stage</string>
+    <string name="advice_spray_flowering_reason">Avoid spraying open flowers. Apply %1$s in the evening when blooms close.</string>
+    <string name="advice_spray_now_title">Apply %1$s today</string>
+    <string name="advice_spray_now_reason">Dry conditions — good time to apply %1$s.</string>
+    <string name="advice_weed_title">Weed your farm</string>
+    <string name="advice_weed_reason">Reduces competition for nutrients and water.</string>
+    <string name="advice_dry_title">Dry spell coming — prepare now</string>
+    <string name="advice_dry_reason">%1$d dry days expected. Mulch and water before it starts.</string>
+    <string name="advice_when_dry">when dry</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_weather">Weather</string>
+    <string name="nav_more">More</string>
+    <string name="logo_desc">KawaAI logo</string>
+    <string name="offline_banner_title">You are offline</string>
+    <string name="offline_banner_body">Weather may be from the last saved forecast. Scanning and treatments still work.</string>
+    <string name="action_show_password">Show password</string>
+    <string name="action_hide_password">Hide password</string>
+
+    <string name="farmer_fallback">Farmer</string>
+    <string name="status_treating">Treating</string>
+    <string name="status_healthy">Healthy</string>
+    <string name="scan_gallery_unavailable">No photo gallery app is available on this phone.</string>
+    <string name="scan_camera_unavailable">No camera app is available on this phone.</string>
+
+    <string name="treatment_biological">Biological</string>
+    <string name="treatment_chemical">Chemical</string>
+    <string name="treatment_cultural">Cultural</string>
+    <string name="weather_mixed_banner">Rain now, dry from %1$s. Mulch on %1$s when the ground is dry.</string>
+</resources>

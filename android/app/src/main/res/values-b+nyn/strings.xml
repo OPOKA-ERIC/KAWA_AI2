@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MACHINE-TRANSLATED via Sunbird AI (eng→nyn). Needs human review.
+  Run scripts/translate_strings.py to regenerate.
+  Glossary overrides (do NOT change these without agronomist sign-off):
+    leaf_rust   → Obworo bw'omuti gwa kofi
+    mulching    → okushweka eitaka
+    spraying    → okusiga eihumuro
+    flowering   → okutura amabere
+    treatment   → eihumuro / orushaho
+-->
+<resources>
+    <string name="app_name">KawaAI</string>
+
+    <!-- Landing -->
+    <string name="landing_headline">Reba obworo bw\'omuti gwa kofi mangu.\nLinda omubirikiro gwo.</string>
+    <string name="landing_step_scan">Reba</string>
+    <string name="landing_step_scan_caption">Fota ekibabi</string>
+    <string name="landing_step_diagnose">Kengereza</string>
+    <string name="landing_step_diagnose_caption">Manya ekizibu</string>
+    <string name="landing_step_treat">Janjaba</string>
+    <string name="landing_step_treat_caption">Nkuha eihumuro</string>
+    <string name="landing_get_started">Tandika</string>
+    <string name="landing_log_in">Ingira</string>
+    <string name="landing_footer">Ikora nta net · Bwereere kuri abalimi</string>
+    <string name="landing_language_sheet_title">Hura orurimi rwo</string>
+
+    <!-- Language names -->
+    <string name="lang_english">Oruyungereza</string>
+    <string name="lang_luganda">Luganda</string>
+    <string name="lang_runyankole">Runyankole</string>
+    <string name="lang_swahili">Kiswahili</string>
+
+    <!-- Auth -->
+    <string name="label_phone_number">Enamba ya simu</string>
+    <string name="label_phone_placeholder">7XX XXX XXX</string>
+    <string name="label_password">Ekigambo ky\'ekyama</string>
+    <string name="label_pin_4digit">PIN y\'enamba 4</string>
+    <string name="label_use_pin">Kozesa PIN</string>
+    <string name="label_use_password">Kozesa ekigambo ky\'ekyama</string>
+    <string name="error_phone_digits">Enamba ya simu erina okuba n\'enamba 9–10</string>
+    <string name="error_password_length">Ekigambo ky\'ekyama kiteekwa okuba n\'ebaruwa 8 oba n\'okusingawo</string>
+    <string name="error_passwords_no_match">Ebigambo by\'ekyama tibigaana</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Ebigambo ebirungi kuri ennimiro ya kofi esangamu obuzima.</string>
+    <string name="login_button">Ingira</string>
+    <string name="login_no_account">Nta konte? </string>
+    <string name="login_register_link">Wandiika</string>
+    <string name="action_cancel">Sazaamu</string>
+
+    <!-- Register -->
+    <string name="register_title">Tondawo Akonte</string>
+    <string name="register_step1_heading">Ennyiriri 1: Eizina ryo na simu</string>
+    <string name="register_step2_heading">Ennyiriri 2: Ennimiro yo</string>
+    <string name="register_step3_heading">Ennyiriri 3: Linda akonte ko</string>
+    <string name="label_full_name">Eizina ryona</string>
+    <string name="placeholder_full_name">Yingiza eizina ryo ryona</string>
+    <string name="label_district">Disiturikiti</string>
+    <string name="placeholder_district_search">Noonya disiturikiti…</string>
+    <string name="label_farm_size">Obunene bw\'ennimiro (Acres)</string>
+    <string name="label_coffee_variety">Ekika kya kofi</string>
+    <string name="label_pin_faster">PIN y\'enamba 4 (okuyingira mangu)</string>
+    <string name="placeholder_create_password">Tondawo ekigambo ky\'ekyama</string>
+    <string name="placeholder_confirm_password">Kakasa ekigambo ky\'ekyama</string>
+    <string name="action_next">Ddako</string>
+    <string name="action_create_account">Tondawo Akonte</string>
+    <string name="register_have_account">Oine akonte? </string>
+    <string name="register_login_link">Ingira</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Oraire ota, %1$s</string>
+    <string name="home_scan_leaf">Reba Ekibabi</string>
+    <string name="home_todays_weather">Obuhooro bw\'eizooba rino</string>
+    <string name="home_recent_diagnosis">Okunoonya kw\'oluvannyuma</string>
+    <string name="home_no_diagnosis_title">Nta kunoonya kwakorerwa</string>
+    <string name="home_no_diagnosis_subtitle">Nyiga Reba Ekibabi okukebera ekibabi kyo kya mazima.</string>
+    <string name="home_next_step">Ennyiriri eddako: %1$s</string>
+    <string name="home_best_spray_day">Eizooba erirungi okusiga: %1$s</string>
+    <string name="home_todays_advice">Ebiragiro by\'ennimiro by\'eizooba rino</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Reba Ekibabi</string>
+    <string name="scan_tip">Simama ekibabi ahabw\'omusana omulungi</string>
+    <string name="scan_good_example">Foto nziza</string>
+    <string name="scan_bad_example">Foto mbi</string>
+
+    <!-- Diagnosis -->
+    <string name="diagnosis_tab_biological">Eby\'obuzima</string>
+    <string name="diagnosis_tab_chemical">Ebikemikali</string>
+    <string name="diagnosis_days_ago">Eizooba %1$d ryayisire</string>
+
+    <!-- Weather -->
+    <string name="weather_title">Okulagirira kw\'obuhooro</string>
+    <string name="weather_updated">Kiddibwamu %1$s</string>
+    <string name="weather_rain">Imvura</string>
+    <string name="weather_dry">Ekuuya</string>
+    <string name="weather_advice_title">Ebiragiro by\'ennimiro</string>
+
+    <!-- More -->
+    <string name="more_title">Ebirala</string>
+    <string name="more_farm_card_title">Ennimiro ya %1$s</string>
+    <string name="more_crop_stage_label">Ennyiriri y\'ebimera</string>
+    <string name="more_treatment_history">Ebyafaayo by\'eihumuro</string>
+    <string name="more_treatment_history_sub">Reba okunoonya n\'eihumuro eby\'edda</string>
+    <string name="more_language">Orurimi</string>
+    <string name="more_language_sub">Kyusa app yona</string>
+    <string name="more_alerts">Obubaka bw\'imvura n\'ekuuya</string>
+    <string name="more_alerts_sub">Weebazibwe nga obuhooro bubi bujja</string>
+    <string name="more_offline_data">Ebidde nta net</string>
+    <string name="more_help">Obuyambi / Ebibuuzo</string>
+    <string name="more_help_sub">Nkuha okuddamu n\'obuyambi</string>
+    <string name="more_support_call">Yita oba WhatsApp Obuyambi</string>
+    <string name="more_logout">Fuluma</string>
+    <string name="more_logout_confirm_title">Fuluma?</string>
+    <string name="more_logout_confirm_body">Onoowetaaga okuyingira nate.</string>
+
+    <!-- Crop stages -->
+    <string name="stage_seedling">Ensigo</string>
+    <string name="stage_flowering">Okukwata amabere</string>
+    <string name="stage_fruiting">Okuzaara</string>
+    <string name="stage_harvest">Okukungura</string>
+
+    <!-- Varieties -->
+
+    <!-- Common -->
+    <string name="action_listen">Wulira</string>
+    <string name="action_stop">Yimiriza</string>
+    <string name="action_back">Ddayo</string>
+    <string name="action_edit">Kyusa</string>
+    <string name="label_offline">Nta net</string>
+    <string name="step_of">Ennyiriri %1$d kuri %2$d</string>
+
+    <!-- Priority -->
+    <string name="priority_do_today">Kora eizooba rino</string>
+    <string name="priority_this_week">Wiiki eno</string>
+    <string name="priority_can_wait">Nyumirira</string>
+    <string name="priority_avoid">Weewale</string>
+
+    <!-- Glossary -->
+
+    <!-- New screens (MT, needs human review) -->
+    <string name="action_ok">Kale</string>
+    <string name="action_refresh">Ddamu okuggyaho</string>
+    <string name="action_delete">Sazaamu</string>
+    <string name="action_view_history">Reba okukebera kwona</string>
+    <string name="action_save">Tereka</string>
+    <string name="label_loading">Kikwatira…</string>
+    <string name="label_not_available">Tikiriiyo</string>
+    <string name="label_confidence_band">Okukakasa kwa %1$s</string>
+    <string name="band_high">Waggulu</string>
+    <string name="band_moderate">Wakatikati</string>
+    <string name="band_inconclusive">Tikikakasika</string>
+    <string name="login_local_note">Akaunti yaawe ekuumirwe kuri simu egi, ahabw\'ekyo oyingira nta net.</string>
+    <string name="login_busy">Oyingira…</string>
+    <string name="login_no_saved_account">Tihariho akaunti kuri simu egi. Jisajiremu okubanza.</string>
+    <string name="register_busy">Tukwata akaunti…</string>
+    <string name="scan_photo_tips">Engeri y\'okufuna foto nziza</string>
+    <string name="scan_tip_fill_frame">Shikiza ekibabi butereevu kandi kijuze foto</string>
+    <string name="scan_tip_light">Kozesa omusana gwa butonde — yemerra omu kisi</string>
+    <string name="scan_tip_avoid_blur">Weewale foto ezitarikukira oba enzirugavu</string>
+    <string name="scan_tip_avoid_wet">Tosala foto y\'ekibabi eky\'amaizi oba eky\'ettaka</string>
+    <string name="scan_take_photo">Kuba Foto</string>
+    <string name="scan_upload_gallery">Funa okuva omu Galale</string>
+    <string name="scan_analysing">Tukebera ekibabi kyawe…</string>
+    <string name="scan_error_title">Tikirikwetekyera kukebera foto egi</string>
+    <string name="scan_examples">Eby\'okulabirako</string>
+    <string name="scan_good_rule">Ennyonnyola, emurikire, ekibabi kijjuza foto</string>
+    <string name="scan_bad_rule">Etarikukira, nzirugavu, oba wara munonga</string>
+    <string name="scan_privacy_note">Foto zisigara kuri simu yawe.</string>
+    <string name="diagnosis_title">Ebiva omu kunoonya</string>
+    <string name="diagnosis_ranked_treatments">Eihumuro omu nteekateeka</string>
+    <string name="diagnosis_tab_cultural">Eby\'obuwangwa</string>
+    <string name="diagnosis_not_found">Okukebera oku tikukyariho.</string>
+    <string name="diagnosis_effectiveness">Obushoboorozi</string>
+    <string name="diagnosis_cost">Ssente</string>
+    <string name="diagnosis_env_impact">Obukosefu bw\'ebyangyizamu</string>
+    <string name="diagnosis_method">Enkora</string>
+    <string name="diagnosis_duration">Obudde</string>
+    <string name="diagnosis_precautions">Eby\'okwera</string>
+    <string name="diagnosis_tradeoffs">Ebizibu n\'ebirungi</string>
+    <string name="diagnosis_view_details">Reba ebirikusinga</string>
+    <string name="diagnosis_apply_details">Engeri y\'okukozesa</string>
+    <string name="diagnosis_source">Ensibuko</string>
+    <string name="diagnosis_no_treatment">Tihariho ihumuro omu kika eki.</string>
+    <string name="diagnosis_severity">Obukakali: %1$s</string>
+    <string name="diagnosis_model">Model kuri simu: %1$s</string>
+    <string name="diagnosis_top_predictions">Ebiva omu model</string>
+    <string name="diagnosis_score">%1$s · %2$d%%</string>
+    <string name="diagnosis_withdrawal">Okuda: eizooba %1$d</string>
+    <string name="diagnosis_effectiveness_value">%1$d / 5</string>
+    <string name="diagnosis_cost_value">UGX %1$s–%2$s</string>
+    <string name="history_title">Ebyafaayo by\'okukebera</string>
+    <string name="history_empty_title">Tihariho kukebera nkyo</string>
+    <string name="history_empty_body">Okunoonya kwawe kujja kulabika aha, kandi kukora nta net.</string>
+    <string name="history_delete_title">Sazaamu okukebera oku?</string>
+    <string name="history_delete_body">Foto n\'ebivaamu bijja kugyibwa kuri simu egi.</string>
+    <string name="weather_humidity">Obunyogovu %1$d%%</string>
+    <string name="weather_wind">Empewo %1$s km/h</string>
+    <string name="weather_rain_days">Eizooba z\'imvura</string>
+    <string name="weather_dry_days">Eizooba ez\'ekuuya</string>
+    <string name="weather_no_data_title">Tihariho data ya buhooro</string>
+    <string name="weather_no_data_body">Yunga aha net osoke odamu okuggyaho. Eby\'obuhooro bikahuumurwa okukozesa nta net.</string>
+    <string name="weather_refresh_failed">Tikirikwetekyera kuddamu okuggyaho obuhooro. Twarakwiza obuhooro obwarabirwe.</string>
+    <string name="weather_scroll_hint">sereza</string>
+    <string name="weather_advice_empty">Ebiragiro bijja kulabika obuhooro bumazire kugyibwa.</string>
+    <string name="more_offline_summary">Model n\'eihumuro biri kuri simu egi</string>
+    <string name="more_manage_offline">Ddukanya data nta net</string>
+    <string name="more_support_body">Yogera n\'omuhanguzi w\'ebirime omu disitulikiti yawe aha kunoonya.</string>
+    <string name="profile_title">Ebikwata aha nnimiro</string>
+    <string name="profile_phone_readonly">Enamba ya simu ekozesebwa okuyingira kandi terikwetekyera kukyusibwa aha.</string>
+    <string name="offline_title">Data nta net</string>
+    <string name="offline_model_title">Model y\'eburwaire</string>
+    <string name="offline_model_body">Eri omu app · Yetegefu nta net</string>
+    <string name="offline_treatments_title">Ebiragiro by\'eihumuro</string>
+    <string name="offline_treatments_body">Eihumuro %1$d yeterekirwe kuri simu egi</string>
+    <string name="offline_scans_title">Ebyafaayo by\'okukebera</string>
+    <string name="offline_scans_body">Okukebera %1$d kwaterekirwe kuri simu egi</string>
+    <string name="offline_weather_title">Obuhooro obuhuumurirwe</string>
+    <string name="offline_weather_body">Kiddibwamu: %1$s</string>
+    <string name="offline_weather_none">Tihariho buhooro buterekirwe</string>
+    <string name="offline_clear_title">Sazaamu ebyafaayo by\'okukebera?</string>
+    <string name="offline_clear_body">Foto zonna n\'ebivaamu bijja kugyibwa kuri simu egi.</string>
+    <string name="offline_note">KawaAI kikora nta net obuhooro bumazire kugyibwa omulundi ogw\'okubanza. Tihariho kintu kirikuyisibwa aha net.</string>
+    <string name="help_title">Obuyambi / Ebibuuzo</string>
+    <string name="help_q1">Okukebera kukora kitya?</string>
+    <string name="help_a1">App ikozesa model etendekirwe kuri simu yawe. Eyetegereza foto y\'ekibabi kandi erondoora embeera inya ze yatendekirwe: kuzima, kutu y\'ebibabi bya kofi, cercospora, na phoma.</string>
+    <string name="help_q2">Ahabwaki ebivaamu tibirikukakasika?</string>
+    <string name="help_a2">Obukakafu obutono nirukworeka ngu foto nikuba etarikukira, nzirugavu, oba ti kibabi kya kofi. Ddamu okukuba foto omu musana omurungi ekibabi kijjuze foto.</string>
+    <string name="help_q3">Kikora nta net?</string>
+    <string name="help_a3">Yego. Okukebera, ebyafaayo, eihumuro n\'obuhooro obuhuumurirwe bikora nta net. Net yetaagisibwa bw\'oyenda kuddamu okuggyaho obuhooro.</string>
+    <string name="help_q4">Eki nikikira omu kifo ky\'omuhanguzi w\'ebirime?</string>
+    <string name="help_a4">Ngaaha. Kozesa ebivaamu nk\'okulungamya kw\'okwangu, kandi kakasa eburwaire obukuru n\'omuhanguzi w\'ebirime omu disitulikiti yawe otakasasira ssente aha eihumuro.</string>
+    <string name="help_q5">Foto zanjye zigyenda nkye?</string>
+    <string name="help_a5">Foto zisigara omu kkuuma ky\'omu app kuri simu yawe. KawaAI tezirikuyisa aha net.</string>
+    <string name="advice_mulch_later_title">Shweka eitaka aha %1$s</string>
+    <string name="advice_mulch_later_reason">Imvura etonnyire erizooba — linda eitaka rikaire. Shweka eitaka rikaire okukuuma obunyogovu.</string>
+    <string name="advice_mulch_now_title">Shweka eitaka ahansi wa kofi</string>
+    <string name="advice_mulch_now_reason">Erizooba kikakire — shweka eitaka hati okukuuma obunyogovu bw\'eitaka omwezi gw\'ekuuya gutakabaireho.</string>
+    <string name="advice_water_title">Ha amaizi aha miche yawe</string>
+    <string name="advice_water_reason">Eizooba %1$d ez\'ekuuya nizija. Ha amaizi omu makya okukendeeza okukara.</string>
+    <string name="advice_spray_later_title">Siga eihumuro aha %1$s</string>
+    <string name="advice_spray_later_reason">Imvura eshaara eihumuro. Eizooba erirungi okusiga %1$s ni %2$s.</string>
+    <string name="advice_spray_flowering_title">Siga eihumuro n\'obwegyendererizi — ekyera ky\'amabere</string>
+    <string name="advice_spray_flowering_reason">Weeware okusiga aha mabere agafungukire. Siga %1$s omu kawungeezi amabere gisinze kufunga.</string>
+    <string name="advice_spray_now_title">Siga %1$s erizooba</string>
+    <string name="advice_spray_now_reason">Obuhooro nikukakira — kyeera kirungi okusiga %1$s.</string>
+    <string name="advice_weed_title">Salira ennimiro yawe omuddo</string>
+    <string name="advice_weed_reason">Kikendeeza okurugana aha birungo n\'amaizi.</string>
+    <string name="advice_dry_title">Ekuuya nikwija — weetegereze hati</string>
+    <string name="advice_dry_reason">Eizooba %1$d ez\'ekuuya nitekateekwa. Shweka eitaka kandi ohe amaizi bitakabaireho.</string>
+    <string name="advice_when_dry">eitaka rikaire</string>
+    <string name="nav_home">Omuka</string>
+    <string name="nav_scan">Kebera</string>
+    <string name="nav_weather">Obuhooro</string>
+    <string name="nav_more">Ebirala</string>
+    <string name="logo_desc">Akabonero ka KawaAI</string>
+    <string name="offline_banner_title">Tolina net</string>
+    <string name="offline_banner_body">Obuhooro nibuba obw\'okuggyaho okw\'aha mperu. Okukebera n\'eihumuro bikora.</string>
+    <string name="action_show_password">Laga ekisumuluzo</string>
+    <string name="action_hide_password">Kisa ekisumuluzo</string>
+    <string name="farmer_fallback">Omurimi</string>
+    <string name="status_treating">Tujjanjaba</string>
+    <string name="status_healthy">Kuzima</string>
+    <string name="scan_gallery_unavailable">Tihariho app ya galale ya foto kuri simu egi.</string>
+    <string name="scan_camera_unavailable">Tihariho app ya kamera kuri simu egi.</string>
+    <string name="treatment_biological">Eby\'obuzima</string>
+    <string name="treatment_chemical">Ebikemikali</string>
+    <string name="treatment_cultural">Eby\'obuwangwa</string>
+    <string name="weather_mixed_banner">Imvura hati, ekuuya okuva %1$s. Shweka eitaka aha %1$s eitaka rikaire.</string>
+</resources>
