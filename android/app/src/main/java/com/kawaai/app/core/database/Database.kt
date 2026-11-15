@@ -62,6 +62,7 @@ data class WeatherCacheEntity(
     val windKmh: Float,
     val adviceJson: String,
     val forecastJson: String,
+    val sourcesJson: String,
     val fetchedAt: Long
 )
 

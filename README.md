@@ -28,7 +28,8 @@ the Android code and [`android/README.md`](android/README.md) are authoritative.
    INCONCLUSIVE confidence bands.
 2. **Treat** — offline treatment catalog for each disease with type, active
    ingredient, cost range, dosage, withdrawal period, and precautions.
-3. **Plan** — weather from Open-Meteo cached in Room, plus rules-based spraying,
+3. **Plan** — weather merged from Open-Meteo, MET Norway, and wttr.in, cached
+   in Room, plus rules-based spraying,
    mulching, watering, and weeding advice.
 4. **Track** — local account/session, farm profile, scan history, and offline
    cache controls.
@@ -65,7 +66,7 @@ KawaAI/
 | Android | Kotlin, Jetpack Compose, Material 3, Hilt, Navigation Compose |
 | On-device ML | LiteRT 1.4 (TensorFlow Lite Interpreter API), EfficientNetB0 (128×128×3) |
 | Local data | Room, DataStore, PBKDF2 local authentication |
-| Weather | Open-Meteo REST API, cached in Room for offline use |
+| Weather | Open-Meteo + MET Norway + wttr.in consensus, cached in Room for offline use |
 | Localization | English, Luganda (`lg`), Runyankole (`nyn`), Swahili (`sw`) |
 
 ## Getting started

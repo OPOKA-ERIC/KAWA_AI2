@@ -105,6 +105,10 @@
     <string name="more_treatment_history_sub">Angalia uchunguzi na matibabu ya zamani</string>
     <string name="more_language">Lugha</string>
     <string name="more_language_sub">Hubadilisha programu nzima</string>
+    <string name="more_theme">Muonekano</string>
+    <string name="more_theme_sub">Chagua hali ya mwanga au giza</string>
+    <string name="more_theme_light">Mwanga</string>
+    <string name="more_theme_dark">Giza</string>
     <string name="more_alerts">Arifa za mvua na ukame</string>
     <string name="more_alerts_sub">Pata arifa kabla ya hali mbaya ya hewa</string>
     <string name="more_offline_data">Data ya nje ya mtandao</string>

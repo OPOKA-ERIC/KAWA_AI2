@@ -105,6 +105,10 @@
     <string name="more_treatment_history_sub">Reba okunoonya n\'eihumuro eby\'edda</string>
     <string name="more_language">Orurimi</string>
     <string name="more_language_sub">Kyusa app yona</string>
+    <string name="more_theme">Endabika</string>
+    <string name="more_theme_sub">Toora endabika y\'ekitangaaza oba ey\'ekizikiza</string>
+    <string name="more_theme_light">Ekitangaaza</string>
+    <string name="more_theme_dark">Ekizikiza</string>
     <string name="more_alerts">Obubaka bw\'imvura n\'ekuuya</string>
     <string name="more_alerts_sub">Weebazibwe nga obuhooro bubi bujja</string>
     <string name="more_offline_data">Ebidde nta net</string>

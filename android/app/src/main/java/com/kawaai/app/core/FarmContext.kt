@@ -20,6 +20,7 @@ data class FarmContext(
     val language: String = "English",
     val isOffline: Boolean = false,
     val alertsEnabled: Boolean = true,
+    val darkMode: Boolean = false,
     val latestDiagnosis: DiagnosisSummary? = null,
     val forecast: List<DayWeather> = emptyList(),
 ) {

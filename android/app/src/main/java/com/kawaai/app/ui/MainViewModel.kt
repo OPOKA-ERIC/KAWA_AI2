@@ -83,6 +83,7 @@ class MainViewModel @Inject constructor(
         language = "English",
         languageChosen = false,
         sessionToken = null,
+        darkMode = false,
     )
     private var user: User? = null
     private var latestScan: ScanResult? = null
@@ -156,6 +157,12 @@ class MainViewModel @Inject constructor(
     fun setAlertsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             farmRepository.setAlertsEnabled(enabled)
+        }
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        viewModelScope.launch {
+            preferences.setDarkMode(enabled)
         }
     }
 
@@ -301,6 +308,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun refreshWeather() {
+        if (_state.value.weatherLoading) return
         val district = weatherDistrict ?: user?.district ?: return
         _state.update { it.copy(weatherLoading = true, weatherError = null) }
         viewModelScope.launch {
@@ -373,6 +381,7 @@ class MainViewModel @Inject constructor(
             language = prefs.language,
             isOffline = !online,
             alertsEnabled = prefs.alertsEnabled,
+            darkMode = prefs.darkMode,
             latestDiagnosis = diagnosis,
             forecast = weather?.forecast.orEmpty(),
         )

@@ -36,6 +36,7 @@ data class FarmPreferences(
     val language: String,
     val languageChosen: Boolean,
     val sessionToken: String?,
+    val darkMode: Boolean,
 )
 
 @Singleton
@@ -60,6 +61,7 @@ class KawaPreferences @Inject constructor(
 
         val KEY_CROP_STAGE = stringPreferencesKey("crop_stage")
         val KEY_ALERTS = booleanPreferencesKey("alerts_enabled")
+        val KEY_DARK_MODE = booleanPreferencesKey("dark_mode")
     }
 
     private val data: Flow<Preferences> get() = context.kawaDataStore.data
@@ -110,6 +112,7 @@ class KawaPreferences @Inject constructor(
             language = prefs[KEY_LANGUAGE] ?: "English",
             languageChosen = prefs[KEY_LANGUAGE_CHOSEN] == true,
             sessionToken = prefs[KEY_SESSION],
+            darkMode = prefs[KEY_DARK_MODE] ?: false,
         )
     }
 
@@ -164,6 +167,10 @@ class KawaPreferences @Inject constructor(
 
     suspend fun setAlertsEnabled(enabled: Boolean) {
         context.kawaDataStore.edit { it[KEY_ALERTS] = enabled }
+    }
+
+    suspend fun setDarkMode(enabled: Boolean) {
+        context.kawaDataStore.edit { it[KEY_DARK_MODE] = enabled }
     }
 
     suspend fun startSession(token: String) {

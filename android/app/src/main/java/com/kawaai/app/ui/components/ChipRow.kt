@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kawaai.app.ui.theme.*
@@ -33,7 +32,7 @@ fun KawaChipRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(24.dp))
-                    .background(if (isSelected) KawaGreen else Color(0xFFEEEEEE))
+                    .background(if (isSelected) KawaGreen else MintSurface)
                     .clickable { onSelect(option) }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,

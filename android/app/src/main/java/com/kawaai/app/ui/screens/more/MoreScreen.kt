@@ -53,6 +53,7 @@ fun MoreScreen(
     onCropStageChange: (String) -> Unit,
     onAlertsChange: (Boolean) -> Unit,
     onLanguageSelected: (String) -> Unit,
+    onDarkModeChange: (Boolean) -> Unit,
     onLogOut: () -> Unit,
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -231,6 +232,55 @@ fun MoreScreen(
                                         Text(
                                             stringResource(languageNameRes(language)),
                                             fontSize = 11.sp,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (selected) CardWhite else TextSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Surface(shape = RoundedCornerShape(14.dp), color = CardWhite, shadowElevation = 1.dp) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            MoreIcon(Icons.Outlined.DarkMode)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.more_theme),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary,
+                                )
+                                Text(
+                                    stringResource(R.string.more_theme_sub),
+                                    fontSize = 13.sp,
+                                    color = TextSecondary,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(
+                                false to R.string.more_theme_light,
+                                true to R.string.more_theme_dark,
+                            ).forEach { (isDark, labelRes) ->
+                                val selected = farmContext.darkMode == isDark
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (selected) KawaGreen else MintSurface,
+                                    modifier = Modifier.weight(1f).clickable {
+                                        onDarkModeChange(isDark)
+                                    },
+                                ) {
+                                    Box(Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            stringResource(labelRes),
+                                            fontSize = 12.sp,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                             color = if (selected) CardWhite else TextSecondary,
                                         )

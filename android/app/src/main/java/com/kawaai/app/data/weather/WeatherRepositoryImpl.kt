@@ -7,24 +7,21 @@ import com.kawaai.app.domain.model.WeatherBundle
 import com.kawaai.app.domain.model.WeatherSummary
 import com.kawaai.app.domain.repository.WeatherRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Weather comes from Open-Meteo (no API key) and is cached in Room so the
- * advisor keeps working offline. If a district is unknown the nearest default
- * (central Uganda) is used rather than inventing a forecast.
+ * Weather comes from several independent providers (Open-Meteo, MET Norway and
+ * wttr.in) and is cached in Room so the advisor keeps working offline. Providers
+ * are queried concurrently: any that fail are dropped, and the remaining
+ * forecasts are averaged into one consensus bundle.
  */
 @Singleton
 class WeatherRepositoryImpl @Inject constructor(
@@ -65,6 +62,12 @@ class WeatherRepositoryImpl @Inject constructor(
         )
     }
 
+    private val sources: List<WeatherSource> = listOf(
+        OpenMeteoWeatherSource(),
+        MetNorwayWeatherSource(),
+        WttrInWeatherSource(),
+    )
+
     override fun getWeather(district: String): Flow<WeatherBundle?> =
         weatherCacheDao.get(district).map { it?.toBundle() }
 
@@ -72,100 +75,18 @@ class WeatherRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             runCatching {
                 val (lat, lon) = coordinates[district] ?: (DEFAULT_LAT to DEFAULT_LON)
-                val url = buildUrl(lat, lon)
-                val json = getJson(url)
-                val bundle = parse(district, json)
+                val bundles = supervisorScope {
+                    sources.map { source ->
+                        async { runCatching { source.fetch(district, lat, lon) } }
+                    }.awaitAll()
+                }.mapNotNull { it.getOrNull() }
+
+                if (bundles.isEmpty()) error("All weather sources are unavailable")
+                val bundle = WeatherAggregator.merge(district, bundles)
                 weatherCacheDao.upsert(bundle.toEntity())
                 bundle
             }
         }
-
-    private fun buildUrl(lat: Double, lon: Double): URL {
-        val query = "latitude=$lat&longitude=$lon" +
-            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
-            "&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max" +
-            "&timezone=${URLEncoder.encode("Africa/Kampala", "UTF-8")}&forecast_days=7"
-        return URL("https://api.open-meteo.com/v1/forecast?$query")
-    }
-
-    private fun getJson(url: URL): JSONObject {
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 10_000
-            readTimeout = 10_000
-            setRequestProperty("Accept", "application/json")
-        }
-        try {
-            val code = connection.responseCode
-            if (code !in 200..299) error("Weather service returned HTTP $code")
-            return connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private fun parse(district: String, json: JSONObject): WeatherBundle {
-        val current = json.getJSONObject("current")
-        val daily = json.getJSONObject("daily")
-        val dates = daily.getJSONArray("time")
-        val codes = daily.getJSONArray("weather_code")
-        val mins = daily.getJSONArray("temperature_2m_min")
-        val maxs = daily.getJSONArray("temperature_2m_max")
-        val rain = daily.getJSONArray("precipitation_probability_max")
-
-        val dayFormat = SimpleDateFormat("EEE", Locale.ENGLISH)
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val forecast = (0 until minOf(dates.length(), 7)).map { i ->
-            val rainPct = rain.optInt(i, 0)
-            val code = codes.optInt(i, 0)
-            val date = runCatching { dateFormat.parse(dates.getString(i)) }.getOrNull() ?: Date()
-            DayWeather(
-                day = dayFormat.format(date),
-                rainPct = rainPct,
-                tempLow = mins.optDouble(i, 0.0).toInt(),
-                tempHigh = maxs.optDouble(i, 0.0).toInt(),
-                condition = if (rainPct >= 50 || isRainCode(code)) "Rain" else "Dry",
-                date = dates.getString(i),
-            )
-        }
-
-        val currentCode = current.optInt("weather_code", 0)
-        val condition = conditionLabel(currentCode)
-        val tomorrow = forecast.getOrNull(1)
-        val advice = buildList {
-            val today = forecast.firstOrNull()
-            if (today != null && today.rainPct >= 50) {
-                add("Delay spraying — rain is likely today")
-            } else if (today != null) {
-                add("Good window for spraying today")
-            }
-            if (forecast.count { it.rainPct < 50 } >= 3) add("Mulch to conserve soil moisture")
-            if (forecast.count { it.rainPct >= 50 } >= 3) add("Check drainage and watch for leaf spot")
-            if (tomorrow != null) add("${tomorrow.day}: ${tomorrow.rainPct}% rain, ${tomorrow.tempLow}–${tomorrow.tempHigh}°C")
-        }
-
-        val summary = WeatherSummary(
-            district = district,
-            condition = condition,
-            temperatureC = current.optDouble("temperature_2m", 0.0).toFloat(),
-            humidity = current.optInt("relative_humidity_2m", 0),
-            windKmh = current.optDouble("wind_speed_10m", 0.0).toFloat(),
-            advice = advice,
-            fetchedAt = System.currentTimeMillis(),
-        )
-        return WeatherBundle(summary, forecast)
-    }
-
-    private fun isRainCode(code: Int): Boolean =
-        code in 51..67 || code in 80..82 || code in 95..99
-
-    private fun conditionLabel(code: Int): String = when {
-        code == 0 -> "Clear"
-        code in 1..3 -> "Cloudy"
-        code == 45 || code == 48 -> "Fog"
-        isRainCode(code) -> "Rain"
-        else -> "Cloudy"
-    }
 
     private fun WeatherBundle.toEntity() = WeatherCacheEntity(
         district = summary.district,
@@ -184,6 +105,7 @@ class WeatherRepositoryImpl @Inject constructor(
                 "date" to it.date,
             )
         }).toString(),
+        sourcesJson = JSONArray(summary.sources).toString(),
         fetchedAt = summary.fetchedAt,
     )
 
@@ -206,6 +128,10 @@ class WeatherRepositoryImpl @Inject constructor(
                 )
             }
         }.getOrDefault(emptyList())
+        val sources = runCatching {
+            val array = JSONArray(sourcesJson)
+            (0 until array.length()).map { array.getString(it) }
+        }.getOrDefault(emptyList())
         val summary = WeatherSummary(
             district = district,
             condition = condition,
@@ -214,6 +140,7 @@ class WeatherRepositoryImpl @Inject constructor(
             windKmh = windKmh,
             advice = advice,
             fetchedAt = fetchedAt,
+            sources = sources,
         )
         return WeatherBundle(summary, forecast)
     }

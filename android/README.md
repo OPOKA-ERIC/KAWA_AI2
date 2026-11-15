@@ -5,7 +5,7 @@ repository pattern, Hilt, Room, DataStore, and on-device LiteRT (TensorFlow Lite
 Interpreter API).
 
 The app is offline-first: local accounts/sessions, on-device diagnosis, local scan
-history, seeded treatment guidance, and cached Open-Meteo weather.
+history, seeded treatment guidance, and cached weather merged from multiple providers.
 
 ## Prerequisites
 
@@ -107,8 +107,9 @@ android/
 sdk.dir=/home/erick/Android/Sdk
 ```
 
-The MVP does not require API keys. Weather uses the public Open-Meteo endpoint;
-the manifest blocks cleartext traffic and limits network security to HTTPS.
+The MVP does not require API keys. Weather is fetched concurrently from the
+public Open-Meteo, MET Norway, and wttr.in endpoints, merged into one consensus
+forecast, and cached in Room. Failed providers are skipped.
 
 ## Model contract
 

@@ -95,6 +95,10 @@
     <string name="more_treatment_history_sub">See past diagnoses and treatments</string>
     <string name="more_language">Language</string>
     <string name="more_language_sub">Changes the whole app</string>
+    <string name="more_theme">Appearance</string>
+    <string name="more_theme_sub">Choose light or dark mode</string>
+    <string name="more_theme_light">Light</string>
+    <string name="more_theme_dark">Dark</string>
     <string name="more_alerts">Rain &amp; Dry-spell Alerts</string>
     <string name="more_alerts_sub">Get notified before bad weather</string>
     <string name="more_offline_data">Offline Data</string>

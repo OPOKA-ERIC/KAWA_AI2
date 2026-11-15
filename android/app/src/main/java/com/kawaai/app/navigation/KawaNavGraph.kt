@@ -166,6 +166,7 @@ fun KawaNavGraph(
                 onCropStageChange = viewModel::setCropStage,
                 onAlertsChange = viewModel::setAlertsEnabled,
                 onLanguageSelected = viewModel::setLanguage,
+                onDarkModeChange = viewModel::setDarkMode,
                 onLogOut = {
                     viewModel.logout()
                     navController.navigate(Routes.LANDING) {

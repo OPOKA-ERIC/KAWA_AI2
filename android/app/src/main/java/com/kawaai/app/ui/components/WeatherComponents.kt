@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +36,7 @@ fun FarmerAvatar(name: String, size: Dp = 48.dp, modifier: Modifier = Modifier) 
     ) {
         Text(
             initials,
-            color = Color.White,
+            color = CardWhite,
             fontSize = (size.value * 0.38f).sp,
             fontWeight = FontWeight.Bold,
         )
@@ -51,7 +50,7 @@ fun WeatherIcon(condition: String, rainPct: Int, size: Dp = 24.dp, modifier: Mod
     Icon(
         imageVector = if (isRain) Icons.Outlined.WaterDrop else Icons.Outlined.WbSunny,
         contentDescription = stringResource(if (isRain) R.string.weather_rain else R.string.weather_dry),
-        tint = if (isRain) Color(0xFF1565C0) else KawaGreen,
+        tint = if (isRain) WeatherRain else KawaGreen,
         modifier = modifier.size(size),
     )
 }
@@ -59,4 +58,5 @@ fun WeatherIcon(condition: String, rainPct: Int, size: Dp = 24.dp, modifier: Mod
 /** Rain/Dry label text */
 @Composable
 fun weatherLabel(day: DayWeather) = stringResource(if (day.rainPct >= 50) R.string.weather_rain else R.string.weather_dry)
-fun weatherColor(day: DayWeather) = if (day.rainPct >= 50) Color(0xFF1565C0) else 0xFF1F9D55.let { Color(it) }
+@Composable
+fun weatherColor(day: DayWeather) = if (day.rainPct >= 50) WeatherRain else KawaGreen

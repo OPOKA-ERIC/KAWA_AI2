@@ -219,7 +219,7 @@ fun DiagnosisResultScreen(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xFFEEEEEE)),
+                        .background(DisabledGrey),
                 ) {
                     listOf(
                         stringResource(R.string.diagnosis_tab_biological),
@@ -239,7 +239,7 @@ fun DiagnosisResultScreen(
                             Text(
                                 label,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (isSelected) Color.White else TextSecondary,
+                                color = if (isSelected) CardWhite else TextSecondary,
                             )
                         }
                     }

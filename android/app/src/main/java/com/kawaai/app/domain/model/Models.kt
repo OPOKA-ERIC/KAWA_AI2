@@ -70,7 +70,8 @@ data class WeatherSummary(
     val humidity: Int,
     val windKmh: Float,
     val advice: List<String>,
-    val fetchedAt: Long
+    val fetchedAt: Long,
+    val sources: List<String> = emptyList(),
 )
 
 data class DayWeather(

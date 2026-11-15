@@ -29,7 +29,7 @@ val KawaSproutIcon: ImageVector
         viewportHeight = 24f,
     ).apply {
         // Left leaf
-        path(fill = androidx.compose.ui.graphics.SolidColor(KawaGreen)) {
+        path(fill = androidx.compose.ui.graphics.SolidColor(Color(0xFF1F9D55))) {
             moveTo(12f, 20f)
             curveTo(12f, 20f, 4f, 14f, 4f, 8f)
             curveTo(4f, 5f, 7f, 3f, 10f, 4f)
@@ -40,7 +40,7 @@ val KawaSproutIcon: ImageVector
             close()
         }
         // Stem
-        path(fill = androidx.compose.ui.graphics.SolidColor(KawaGreenDark)) {
+        path(fill = androidx.compose.ui.graphics.SolidColor(Color(0xFF146C3B))) {
             moveTo(11.5f, 20f)
             lineTo(12.5f, 20f)
             lineTo(12.5f, 10f)

@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +53,16 @@ fun WeatherScreen(
     val firstDryDay = forecast.firstOrNull { it.rainPct < 50 }?.day
     val updated = weather?.summary?.fetchedAt?.let { timestamp ->
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(timestamp))
+    }
+    val sources = weather?.summary?.sources.orEmpty()
+    val updatedLabel = if (updated != null) {
+        stringResource(R.string.weather_updated, updated)
+    } else {
+        stringResource(R.string.weather_no_data_title)
+    }
+
+    LaunchedEffect(Unit) {
+        if (!loading) onRefresh()
     }
 
     Scaffold(
@@ -212,7 +221,7 @@ fun WeatherScreen(
                             val isRain = day.rainPct >= 50
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (isRain) Color(0xFFE3EEF9) else MintSurface,
+                                color = if (isRain) RainSurface else MintSurface,
                             ) {
                                 Column(
                                     modifier = Modifier.width(72.dp).padding(vertical = 12.dp, horizontal = 6.dp),
@@ -358,11 +367,7 @@ fun WeatherScreen(
                     Icon(Icons.Outlined.AccessTime, null, tint = TextSecondary, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        if (updated != null) {
-                            stringResource(R.string.weather_updated, updated)
-                        } else {
-                            stringResource(R.string.weather_no_data_title)
-                        },
+                        if (sources.isEmpty()) updatedLabel else "$updatedLabel · ${sources.joinToString()}",
                         fontSize = 13.sp,
                         color = TextSecondary,
                         modifier = Modifier.weight(1f),

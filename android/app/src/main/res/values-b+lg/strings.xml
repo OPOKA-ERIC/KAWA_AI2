@@ -105,6 +105,10 @@
     <string name="more_treatment_history_sub">Laba okunoonya n\'eddagala eby\'edda</string>
     <string name="more_language">Olulimi</string>
     <string name="more_language_sub">Kyusa app yonna</string>
+    <string name="more_theme">Endabika</string>
+    <string name="more_theme_sub">Londa endabika ey\'ekitangaala oba ey\'ekizikiza</string>
+    <string name="more_theme_light">Ekitangaala</string>
+    <string name="more_theme_dark">Ekizikiza</string>
     <string name="more_alerts">Obubaka bw\'enkuba n\'ekuuya</string>
     <string name="more_alerts_sub">Weebazibwe nga obudde bubi bujja</string>
     <string name="more_offline_data">Ebidde nga tolina net</string>
