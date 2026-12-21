@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KawaAI Pitch Master Brief — MIIC TES Demo Day 2026</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.45;
+    color: #222;
+    margin: 0;
+  }
+  h1, h2, h3, h4 { color: #1F3D2B; page-break-after: avoid; }
+  h1 { font-size: 24pt; margin: 0 0 8px 0; border-bottom: 3px solid #F2A900; padding-bottom: 6px; }
+  h2 { font-size: 15.5pt; margin: 24px 0 8px 0; border-bottom: 1px solid #cfcfcf; padding-bottom: 4px; }
+  h3 { font-size: 12.2pt; margin: 16px 0 5px 0; }
+  h4 { font-size: 10.8pt; margin: 12px 0 4px 0; }
+  p { margin: 5px 0; }
+  ul, ol { margin: 5px 0 8px 18px; padding: 0; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 9px 0 12px 0; font-size: 9.2pt; }
+  th, td { border: 1px solid #b9b9b9; padding: 5px 6px; vertical-align: top; }
+  th { background: #1F3D2B; color: #fff; text-align: left; font-weight: 600; }
+  tr:nth-child(even) td { background: #f7f7f3; }
+  .slide {
+    border: 1px solid #d8d5cc;
+    border-radius: 5px;
+    padding: 9px 11px;
+    margin: 9px 0;
+    background: #fbfaf6;
+    page-break-inside: avoid;
+  }
+  .slide h3 { margin-top: 0; }
+  .label { font-weight: 700; color: #1F3D2B; }
+  .note {
+    background: #fff4d6;
+    border-left: 4px solid #F2A900;
+    padding: 7px 9px;
+    margin: 9px 0;
+    page-break-inside: avoid;
+  }
+  .warn {
+    background: #fdecea;
+    border-left: 4px solid #C62828;
+    padding: 7px 9px;
+    margin: 9px 0;
+    page-break-inside: avoid;
+  }
+  .quote {
+    font-style: italic;
+    border-left: 3px solid #2E7D32;
+    padding-left: 9px;
+    margin: 7px 0;
+    color: #333;
+  }
+  .small { font-size: 8.8pt; color: #555; }
+  .tag {
+    display: inline-block;
+    background: #2E7D32;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 9px;
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: .2px;
+    white-space: nowrap;
+  }
+  .tag.amber { background: #F2A900; color: #222; }
+  .tag.red { background: #C62828; }
+  .tag.grey { background: #666; }
+  .pagebreak { page-break-before: always; }
+  .cover { text-align: center; padding-top: 70px; }
+  .cover h1 { border: none; font-size: 31pt; margin-bottom: 4px; }
+  .cover .sub { font-size: 14pt; color: #5D4037; margin: 4px 0 18px 0; }
+  .cover .meta { font-size: 10pt; color: #555; margin-top: 26px; }
+  .toc { background: #f4f1e8; border: 1px solid #ddd6c4; padding: 10px 14px; border-radius: 5px; }
+  .toc ol { margin-left: 18px; }
+  .kicker { text-transform: uppercase; letter-spacing: 1.4px; font-size: 8.5pt; color: #2E7D32; font-weight: 700; }
+  .two-col { display: flex; gap: 14px; }
+  .two-col > div { flex: 1; }
+  code { background: #ececec; padding: 1px 3px; border-radius: 3px; font-size: 9pt; }
+  .avoid { color: #8b1a1a; font-weight: 600; }
+  .keep { color: #1F5f2b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Master Brief for Slide Generation</div>
+  <h1>KawaAI Pitch Master Brief</h1>
+  <div class="sub">MIIC TES Demo Day 2026 · 5-Minute Pitch · 12 Slides</div>
+  <p><strong>Everything the slide-building AI needs:</strong> context, claim ledger, 12-slide arc, full slide copy, speaker notes, 60-second pitch, Q&amp;A prep, design direction, rehearsal plan, and appendix.</p>
+  <div class="note" style="text-align:left; max-width:150mm; margin:22px auto;">
+    <strong>Read this first.</strong> This document describes the <strong>NEW KawaAI</strong> only: an offline-first Android companion with two pillars — (1) coffee disease/pest diagnosis with confidence scores and verified, ranked treatment recommendations, and (2) weather forecasting translated into farm actions. It is not the old KawaAI marketplace, price-signal, yield-forecasting, multi-provider platform.
+  </div>
+  <div class="meta">
+    Version: Draft v1 · 13 November 2026<br>
+    Prepared for: KawaAI team · MIIC TES Demo Day, December 2026<br>
+    Prize context: US$2,000 · Existing TES milestone budget: UGX 700,000
+  </div>
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>Contents</h2>
+<div class="toc">
+<ol>
+  <li>Instructions to the slide-building AI</li>
+  <li>Context and assumptions</li>
+  <li>Understanding brief</li>
+  <li>Claim ledger</li>
+  <li>12-slide outline and story arc</li>
+  <li>Full slide copy, visuals and speaker notes</li>
+  <li>60-second pitch (verbatim)</li>
+  <li>Q&amp;A preparation</li>
+  <li>Design direction</li>
+  <li>Rehearsal and delivery plan</li>
+  <li>Appendix slides (backup)</li>
+  <li>Old KawaAI claims: do not use</li>
+  <li>Confirm before final lock</li>
+  <li>Source and evidence notes</li>
+</ol>
+</div>
+
+<h2>1. Instructions to the Slide-Building AI</h2>
+<div class="note">
+  <strong>Your job:</strong> Turn this brief into a 12-slide, 16:9 pitch deck for a 5-minute live pitch. Use the on-slide copy, visuals, and speaker notes below. Do not invent numbers, quotes, partners, dates, logos, or product features. Preserve every <code>[CONFIRM]</code> placeholder until the team confirms it.
+</div>
+<ul>
+  <li><strong>Deck length:</strong> exactly 12 main slides. Put detail in appendix slides, not the main deck.</li>
+  <li><strong>Format:</strong> 16:9. One idea per slide. Maximum 5 short lines of body text. Headline must be a sentence or a clear claim.</li>
+  <li><strong>Speaker notes:</strong> place the provided speaker notes in the notes pane, not on the slide.</li>
+  <li><strong>Tone:</strong> confident, farmer-first, honest. This is a first-time pitcher. No hype, no jargon, no “revolutionary AI.”</li>
+  <li><strong>Currency:</strong> use UGX for farmer amounts and USD for the prize. Never mix them confusingly.</li>
+  <li><strong>Evidence labels:</strong> mark national statistics as verified; mark field evidence as “field-reported (n=5)”; mark hypotheses as “to test.” Never present field-reported numbers as verified national data.</li>
+  <li><strong>Accuracy:</strong> always include the caveat “~99% on a curated evaluation set, not farmer-captured photos.” Never present ~99% as field accuracy.</li>
+  <li><strong>Do not use old KawaAI claims.</strong> See Section 12. If a claim is not in this brief, do not add it.</li>
+  <li><strong>Visual style:</strong> real Ugandan coffee imagery, high contrast, large numbers, simple matrices and timelines. Avoid generic AI-generated “African farmer” images.</li>
+  <li><strong>Output:</strong> for each slide, provide slide number, headline, on-slide copy, visual instruction, and speaker notes. Then provide the appendix slides.</li>
+</ul>
+
+<h2>2. Context and Assumptions</h2>
+<h3>Event context</h3>
+<ul>
+  <li><strong>Event:</strong> MIIC TES Demo Day, December 2026.</li>
+  <li><strong>Format:</strong> 5-minute pitch, 12 slides maximum, plus a 60-second version and Q&amp;A.</li>
+  <li><strong>Audience:</strong> judges, coaches, partners, cooperative and extension stakeholders.</li>
+  <li><strong>Prize:</strong> US$2,000. This is milestone funding, not a venture round.</li>
+  <li><strong>Presenter:</strong> first-time pitcher. The deck must be easy to deliver and easy to follow.</li>
+  <li><strong>Tone:</strong> farmer-first, specific, honest about gaps, confident about the next milestone.</li>
+</ul>
+
+<h3>Working assumptions (confirm before final lock)</h3>
+<ul>
+  <li><strong>Team:</strong> three core members — Opoka Eric (team lead, backend and ML), Ojok Eric (Android), Opeto Isaac (product, data and business). Kayanja Jonathan (marketing) and Kintu Benjamin (business development and pitching) are <strong>not shown</strong> unless confirmed. <code>[CONFIRM]</code></li>
+  <li><strong>Dates:</strong> TES sprint 8–30 November 2026; agronomist sessions 9–11 November and 24–25 November; 12-farmer pilot 26–28 November; Google Play internal release 27–30 November; Demo Day December 2026. <code>[CONFIRM]</code></li>
+  <li><strong>Pilot ask:</strong> the 12-farmer pilot is the completed usability test. The next pilot is Kibinje cooperative, about 100 smallholders, starting with 12 lead farmers. The ask funds the 100-farmer pilot, not a repeat of the 12. <code>[CONFIRM]</code></li>
+  <li><strong>Contacts:</strong> demo link, emails and QR code are placeholders. <code>[CONFIRM]</code></li>
+</ul>
+
+<h3>One-sentence pitch</h3>
+<p class="quote">KawaAI is an offline-first Android companion that tells Ugandan coffee farmers what is wrong with their plant, how to treat it safely and affordably, and when to act based on the weather.</p>
+
+<h3>Three proof points</h3>
+<ol>
+  <li><strong>Field-reported cost of the problem:</strong> 15–25% yield loss, UGX 250,000–600,000+ per acre per season, and 5/5 farmers rating a diagnosis within minutes at 8/10 or higher (average 8.8).</li>
+  <li><strong>A working MVP built in 12 weeks:</strong> 16 screens, a five-class classifier trained on 61,769 cleaned images, four agronomist review sessions, a 12-farmer pilot, and a Google Play internal release.</li>
+  <li><strong>A product shaped by farmers:</strong> the original scope was too broad, so farmer feedback narrowed it to the two decisions that cost them most.</li>
+</ol>
+
+<h3>The ask</h3>
+<ul>
+  <li><strong>Financial:</strong> the US$2,000 prize, framed as milestone funding on top of the existing UGX 700,000 TES budget.</li>
+  <li><strong>Non-financial:</strong> Kibinje cooperative pilot (about 100 smallholders); agronomist mentorship; introductions to MAAIF and cooperatives; 12 lead farmers for the next pilot.</li>
+</ul>
+
+<h3>Biggest risk and how the deck handles it</h3>
+<p><strong>Credibility of the accuracy claim.</strong> The ~99% figure comes from a curated evaluation set, not farmer-captured photos. The three threats farmers cite most — Coffee Wilt Disease, Twig Borer and Red Blister — are not in the model’s five classes. The deck names this first, shows the inconclusive state as a safety feature, and presents closing the gap as the specific thing the US$2,000 funds.</p>
+<p><strong>Secondary risk — planting failure:</strong> all five phone respondents said planting failure (rain timing, fake seedlings) beat disease as a loss driver. The deck treats weather timing as a core pillar. Fake seedlings is out of scope for this MVP and should be acknowledged honestly in Q&amp;A, not hidden.</p>
+<p><strong>Secondary risk — willingness to pay:</strong> it is untested. The business-model slide must say so plainly and present the next pilot as the test.</p>
+
+<h2>3. Understanding Brief</h2>
+<h3>What KawaAI is</h3>
+<p>An offline-first Android companion for Ugandan coffee farmers. It does two things: it tells the farmer what is wrong with a coffee leaf and how to treat it, and it turns the weather forecast into plain farm actions.</p>
+
+<h3>Who it serves</h3>
+<ul>
+  <li><strong>Primary users:</strong> smallholder coffee farmers (0.25–5 acres) with shared phones and patchy data.</li>
+  <li><strong>Group users:</strong> cooperatives and farmer groups that need consistent guidance across members.</li>
+  <li><strong>Referral partners:</strong> extension officers who want a second opinion and a case record.</li>
+</ul>
+
+<h3>Three proof points (headline candidates)</h3>
+<ol>
+  <li><strong>Field-reported cost of the problem:</strong> 15–25% yield loss, UGX 250,000–600,000+ per acre per season, and 5/5 farmers rating a diagnosis within minutes at 8/10 or higher (average 8.8).</li>
+  <li><strong>A working MVP built in 12 weeks:</strong> 16 screens, a five-class classifier trained on 61,769 cleaned images, four agronomist review sessions, a 12-farmer pilot, and a Google Play internal release.</li>
+  <li><strong>A product shaped by farmers:</strong> the original scope was too broad, so farmers’ feedback narrowed it to the two decisions that cost them most.</li>
+</ol>
+
+<h3>Narrative principle</h3>
+<p>This is a story of <strong>focus</strong>, not a feature tour. The arc is: broad idea → farmer evidence → two decisions → working MVP → next 100 farmers. Every slide should reinforce that narrowing.</p>
+
+<div class="pagebreak"></div>
+
+<h2>4. Claim Ledger</h2>
+<p class="small">Use these status labels on slides or in the appendix. Never upgrade a claim’s status. “Verified” national statistics still need a source and date in the appendix.</p>
+<table>
+  <thead><tr><th style="width:58%">Claim</th><th style="width:42%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>1.7M coffee households in Uganda</td><td><span class="tag">VERIFIED</span> National figure; cite source and date.</td></tr>
+    <tr><td>8.4M bags exported in the 12 months to October 2025; US$2.4B earnings</td><td><span class="tag">VERIFIED</span> National figure; cite source.</td></tr>
+    <tr><td>20–40% of yield lost to pests and diseases each season</td><td><span class="tag">VERIFIED</span> National/sector estimate; cite source.</td></tr>
+    <tr><td>Extension ratio 1:2,500–3,000</td><td><span class="tag">VERIFIED</span> Cite source.</td></tr>
+    <tr><td>61,769 valid images, cleaned and deduplicated; 30,000-image balanced MVP set</td><td><span class="tag">VERIFIED</span> Own dataset manifest.</td></tr>
+    <tr><td>~99% on the curated 30,000-image evaluation set</td><td><span class="tag">VERIFIED</span> With the caveat “curated set, not farmer photos” on the slide.</td></tr>
+    <tr><td>Five classes: Healthy, Leaf Rust, Phoma, Cercospora, Leaf Miner</td><td><span class="tag">VERIFIED</span></td></tr>
+    <tr><td>16 screens, offline cache, queued scans, symptom fusion, ranked treatments, weather advisor</td><td><span class="tag">VERIFIED</span> If demoable at Demo Day.</td></tr>
+    <tr><td>Four agronomist review sessions</td><td><span class="tag">VERIFIED</span> Have dates and names ready.</td></tr>
+    <tr><td>12-farmer pilot completed, priority fixes applied</td><td><span class="tag">VERIFIED</span> Have the feedback forms ready.</td></tr>
+    <tr><td>Google Play internal testing release</td><td><span class="tag">VERIFIED</span> If live; say “internal testing, not public launch.”</td></tr>
+    <tr><td>15–25% annual yield loss</td><td><span class="tag amber">FIELD-REPORTED</span> Small purposive sample.</td></tr>
+    <tr><td>UGX 250,000–600,000+ per acre per season; UGX 850,000–6,000,000 worst case</td><td><span class="tag amber">FIELD-REPORTED</span> Self-reported, not financial records.</td></tr>
+    <tr><td>8.8/10 demand for fast diagnosis; 5.2/10 access to treatment</td><td><span class="tag amber">FIELD-REPORTED</span> n=5.</td></tr>
+    <tr><td>12–25 km to an agronomist; UGX 36,000 round trip</td><td><span class="tag amber">FIELD-REPORTED</span></td></tr>
+    <tr><td>3/5 weak or poor garden network</td><td><span class="tag amber">FIELD-REPORTED</span></td></tr>
+    <tr><td>5/5 asked for Luganda; 4/5 prefer cooperative-led rollout</td><td><span class="tag amber">FIELD-REPORTED</span></td></tr>
+    <tr><td>5/5 say planting failure outweighs disease</td><td><span class="tag amber">FIELD-REPORTED</span></td></tr>
+    <tr><td>The five farmer and officer quotes</td><td><span class="tag amber">FIELD-REPORTED</span> Get permission to attribute them.</td></tr>
+    <tr><td>17,000 farmers at 1% adoption</td><td><span class="tag grey">ILLUSTRATIVE</span></td></tr>
+    <tr><td>Pricing models: micro-payment, cooperative licence, institutional partnership</td><td><span class="tag grey">ILLUSTRATIVE</span> Hypotheses to test.</td></tr>
+    <tr><td>Willingness to pay</td><td><span class="tag red">NOT TESTED</span> Say so.</td></tr>
+    <tr><td>Impact outcomes: earlier detection, fewer losses, higher income</td><td><span class="tag grey">ILLUSTRATIVE</span> Theory of change, not measured.</td></tr>
+    <tr><td>Coffee Wilt Disease, Twig Borer and Red Blister coverage</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>On-device inference</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>Luganda, then Swahili</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>Kibinje 100-farmer pilot</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>Public Play Store release</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>Real-farmer-image validation and recalibrated thresholds</td><td><span class="tag grey">ROADMAP</span></td></tr>
+    <tr><td>Other regions and crops</td><td><span class="tag grey">ROADMAP</span> Future option only.</td></tr>
+  </tbody>
+</table>
+
+<div class="pagebreak"></div>
+
+<h2>5. 12-Slide Outline and Story Arc</h2>
+<h3>Story spine</h3>
+<p class="quote">We started broad. Farmers told us what mattered. We narrowed KawaAI to the two decisions that cost them most: what is wrong with my coffee, and when should I act. In 12 weeks we built the MVP, validated it with agronomists, and tested it with 12 farmers. We are asking for US$2,000 to validate it on real farmer images, add the three missing threats, and run a 100-farmer cooperative pilot.</p>
+
+<h3>Runsheet — target 4:45, hard stop 5:00</h3>
+<table>
+  <thead><tr><th>Slide</th><th>Act</th><th>Time</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>01</td><td>Hook</td><td>0:00–0:20</td><td>Hook, team, one-liner</td></tr>
+    <tr><td>02</td><td>Hook</td><td>0:20–0:55</td><td>Problem, cost, urgency</td></tr>
+    <tr><td>03</td><td>Solve</td><td>0:55–1:20</td><td>Alternatives and edge</td></tr>
+    <tr><td>04</td><td>Solve</td><td>1:20–2:00</td><td>Product: two pillars</td></tr>
+    <tr><td>05</td><td>Solve</td><td>2:00–2:30</td><td>Traction: 12-week build</td></tr>
+    <tr><td>06</td><td>Prove</td><td>2:30–2:55</td><td>Business model</td></tr>
+    <tr><td>07</td><td>Prove</td><td>2:55–3:20</td><td>Impact</td></tr>
+    <tr><td>08</td><td>Prove</td><td>3:20–3:45</td><td>Financials</td></tr>
+    <tr><td>09</td><td>Prove</td><td>3:45–4:05</td><td>Team</td></tr>
+    <tr><td>10</td><td>Invite</td><td>4:05–4:30</td><td>Plan</td></tr>
+    <tr><td>11</td><td>Invite</td><td>4:30–4:50</td><td>Ask</td></tr>
+    <tr><td>12</td><td>Invite</td><td>4:50–5:00</td><td>Close</td></tr>
+  </tbody>
+</table>
+
+<h3>Outline at a glance</h3>
+<div class="slide">
+  <h3>01 · Opening — Who you are</h3>
+  <p><span class="label">Headline:</span> Two questions decide a coffee season. KawaAI answers both.</p>
+  <p><span class="label">Core idea:</span> Introduce the team, the product, and the single organising idea: diagnosis and treatment, plus weather and timing.</p>
+  <p><span class="label">Evidence:</span> “We are a Makerere software team; this is the MVP we built in 12 weeks.”</p>
+  <p><span class="label">Visual:</span> Full-bleed farmer or leaf photo. Overlay the two questions. Small KawaAI logo and team names.</p>
+  <p><span class="label">Cut if short:</span> Team names; keep the two questions and the one-liner.</p>
+</div>
+
+<div class="slide">
+  <h3>02 · Problem — Make it real</h3>
+  <p><span class="label">Headline:</span> Farmers lose 15–25% of the crop because the two decisions that matter most are still guesswork.</p>
+  <p><span class="label">Core idea:</span> Similar symptoms and scarce experts make diagnosis a guess. Generic forecasts do not say what to do. The cost is measured in yield and cash.</p>
+  <p><span class="label">Evidence:</span> 15–25% yield loss; UGX 250,000–600,000+ per acre; 5.2/10 access; 8.8/10 urgency; extension 1:2,500–3,000; 12–25 km; UGX 36,000 round trip. Quote from Mr. Kenneth.</p>
+  <p><span class="label">Visual:</span> Split slide: “What is wrong?” and “When should I act?” Quote card, distance and cost numbers, amber callout.</p>
+  <p><span class="label">Cut if short:</span> Drop national market numbers; keep field numbers and the quote.</p>
+</div>
+
+<div class="slide">
+  <h3>03 · Competition / Alternative — Why you?</h3>
+  <p><span class="label">Headline:</span> Farmers choose between scarce experts and tools that do not know coffee.</p>
+  <p><span class="label">Core idea:</span> The status quo fails on availability, specificity and action. No existing tool combines coffee-specific diagnosis, verified treatment costs, and weather-to-activity advice.</p>
+  <p><span class="label">Evidence:</span> Matrix across KawaAI, PlantVillage Nuru, Plantix/FarmFundi, MAAIF extension, radio/UNMA.</p>
+  <p><span class="label">Visual:</span> Five-column matrix with tick marks. KawaAI highlighted. Respect note for Nuru.</p>
+  <p><span class="label">Cut if short:</span> Drop one competitor; keep Nuru, Plantix, MAAIF, radio.</p>
+</div>
+
+<div class="slide">
+  <h3>04 · Solution — How it works</h3>
+  <p><span class="label">Headline:</span> One photo gives a diagnosis and a treatment plan; one forecast gives a week of farm actions.</p>
+  <p><span class="label">Core idea:</span> Two pillars in one simple app. Confidence-aware diagnosis, verified ranked treatments, and plain-language weather actions. Offline-first. Safe by design.</p>
+  <p><span class="label">Evidence:</span> Five classes; confidence bands 75/60; treatment score; verified sources; weather rules.</p>
+  <p><span class="label">Visual:</span> Two phone mockups: diagnosis/treatment and weather/activity. Thin flow line underneath.</p>
+  <p><span class="label">Cut if short:</span> Drop the treatment formula; keep confidence bands and the two mockups.</p>
+</div>
+
+<div class="slide">
+  <h3>05 · Traction — How far you have come</h3>
+  <p><span class="label">Headline:</span> In 12 weeks we built the MVP, had it reviewed by agronomists, and put it in 12 farmers’ hands.</p>
+  <p><span class="label">Core idea:</span> Show velocity, evidence and the lesson that narrowed the product.</p>
+  <p><span class="label">Evidence:</span> 61,769 cleaned images; 30,000-image balanced set; five classes; 16 screens; four agronomist sessions; 12-farmer pilot; Play internal; ~99% curated caveat.</p>
+  <p><span class="label">Visual:</span> Timeline with dates and status chips; three screenshots; pilot photo.</p>
+  <p><span class="label">Cut if short:</span> Drop dataset-cleaning detail; keep timeline, pilot and caveat.</p>
+</div>
+
+<div class="slide">
+  <h3>06 · Business model — Proof it is a business</h3>
+  <p><span class="label">Headline:</span> Farmers use KawaAI free; cooperatives and institutions pay for the guidance and oversight.</p>
+  <p><span class="label">Core idea:</span> Three models to test. Farmers are not the payer at the base of the market. Cooperatives and institutions already budget for extension and oversight.</p>
+  <p><span class="label">Evidence:</span> Individual micro-payment; cooperative licence; institutional partnership. Willingness to pay not yet tested.</p>
+  <p><span class="label">Visual:</span> Three-column model with a “to test” stamp; Lean Canvas strip.</p>
+  <p><span class="label">Cut if short:</span> Drop individual micro-payment; keep cooperative and institutional.</p>
+</div>
+
+<div class="slide">
+  <h3>07 · Impact — The change behind the numbers</h3>
+  <p><span class="label">Headline:</span> Earlier detection and better timing protect yield, income and safety.</p>
+  <p><span class="label">Core idea:</span> A clear theory of change, anchored in one farmer story.</p>
+  <p><span class="label">Evidence:</span> Spot → scan → confidence + treatment + cost → confirm with extension → treat before spread. Weather tells them when to act. 15–25% loss; 5/5 demand; 8.8/10 urgency.</p>
+  <p><span class="label">Visual:</span> Theory-of-change chain; before/after journey; one farmer quote.</p>
+  <p><span class="label">Cut if short:</span> Drop the long-term chain; keep the farmer story and three outcome boxes.</p>
+</div>
+
+<div class="slide">
+  <h3>08 · Financials — Make the future credible</h3>
+  <p><span class="label">Headline:</span> US$2,000 is the milestone gap between a working MVP and a validated cooperative pilot.</p>
+  <p><span class="label">Core idea:</span> Pre-revenue. Show a milestone budget and runway, not a fabricated forecast. Existing TES support plus the prize.</p>
+  <p><span class="label">Evidence:</span> Existing UGX 700,000; prize US$2,000; use of funds; what it unlocks.</p>
+  <p><span class="label">Visual:</span> Two bars; use-of-funds table; “what it unlocks” arrows.</p>
+  <p><span class="label">Cut if short:</span> Drop line-item detail; keep the two bars and three unlocks.</p>
+</div>
+
+<div class="slide">
+  <h3>09 · Team — Why you can deliver</h3>
+  <p><span class="label">Headline:</span> A Makerere software team, advised by agronomists, built the MVP — and knows what is missing.</p>
+  <p><span class="label">Core idea:</span> Credible builders with field access and expert support. Name the gap.</p>
+  <p><span class="label">Evidence:</span> Opoka Eric (team lead, backend/ML), Ojok Eric (Android), Opeto Isaac (product/data/business). Supported by MIIC, agronomists, Kibinje. Gap: agronomist on team, field officer, UI/UX.</p>
+  <p><span class="label">Visual:</span> Three headshots or initials; “what is missing” box.</p>
+  <p><span class="label">Cut if short:</span> Drop individual bios; keep roles and the gap box.</p>
+</div>
+
+<div class="slide">
+  <h3>10 · Plan — Your next 3 years</h3>
+  <p><span class="label">Headline:</span> In 12 months: seven classes, on-device diagnosis, Luganda, and 100 farmers in Kibinje.</p>
+  <p><span class="label">Core idea:</span> A credible sequence from validated MVP to cooperative pilot to scale.</p>
+  <p><span class="label">Evidence:</span> Months 1–3, 4–6, 7–12 milestones.</p>
+  <p><span class="label">Visual:</span> Three-column timeline with milestone and need in each block.</p>
+  <p><span class="label">Cut if short:</span> Drop 7–12 month block; keep the next 6 months.</p>
+</div>
+
+<div class="slide">
+  <h3>11 · Opportunity / Ask — Turn it into an invitation</h3>
+  <p><span class="label">Headline:</span> We are asking for the US$2,000 prize, a 100-farmer pilot, and agronomist mentorship.</p>
+  <p><span class="label">Core idea:</span> Make the ask specific, financial and non-financial. Show what it unlocks.</p>
+  <p><span class="label">Evidence:</span> Prize; Kibinje 100; agronomist mentorship; MAAIF and cooperative introductions; 12 lead farmers.</p>
+  <p><span class="label">Visual:</span> Bold ask box with three lines; three arrows to “what it unlocks.”</p>
+  <p><span class="label">Cut if short:</span> Drop the MAAIF line; keep prize, pilot, mentorship.</p>
+</div>
+
+<div class="slide">
+  <h3>12 · Closing — Make it easy to act</h3>
+  <p><span class="label">Headline:</span> Coffee care made clearer for every farmer — starting with the next 100.</p>
+  <p><span class="label">Core idea:</span> End on the vision, the farmer and the invitation to the demo.</p>
+  <p><span class="label">Evidence:</span> One farmer quote or field photo; contact details and demo link.</p>
+  <p><span class="label">Visual:</span> Full-bleed farmer or coffee-leaf photo; logo; demo QR; contact.</p>
+  <p><span class="label">Cut if short:</span> Nothing; keep it short.</p>
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>6. Full Slide Copy, Visuals and Speaker Notes</h2>
+<p class="small">This is the production copy. On-slide text is deliberately sparse. Speaker notes go in the notes pane.</p>
+
+<div class="slide">
+  <h3>Slide 01 — Opening</h3>
+  <p><span class="label">On-slide headline:</span> Two questions decide a coffee season.</p>
+  <p><span class="label">Subhead:</span> KawaAI answers both.</p>
+  <p><span class="label">Body:</span> What is wrong with my coffee? · When should I act? · Offline-first Android for Ugandan coffee farmers.</p>
+  <p><span class="label">Footer:</span> Makerere team · MIIC TES Demo Day 2026.</p>
+  <p><span class="label">Visual:</span> Full-bleed Ugandan coffee farmer or leaf photo. Two questions in large type. Small KawaAI logo.</p>
+  <p><span class="label">Speaker notes (20s):</span> “A coffee farmer makes two decisions every season: what is wrong with this plant, and when should I act. Get either wrong and the crop suffers. KawaAI answers both. We are a Makerere team, and this is the MVP we built in 12 weeks.”</p>
+  <p><span class="label">Transition:</span> “Those two questions are not small. They decide the season.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 02 — Problem</h3>
+  <p><span class="label">On-slide headline:</span> Two decisions. 15–25% of the crop at stake.</p>
+  <p><span class="label">Subhead:</span> Similar symptoms. Scarce experts. Forecasts that do not say what to do.</p>
+  <p><span class="label">Body:</span> 15–25% yield loss each season · UGX 250,000–600,000+ per acre · Access to right treatment: 5.2/10 · Value of a fast diagnosis: 8.8/10 · Extension ratio: 1:2,500–3,000.</p>
+  <p><span class="label">Quote:</span> “We hear of extension officers on subcounties, but never see them on farms.” — Mr. Kenneth.</p>
+  <p><span class="label">Callout:</span> 5/5 phone respondents said planting timing beat disease as a loss driver.</p>
+  <p><span class="label">Footnote:</span> Context: 1.7M coffee households; US$2.4B exports (12 months to October 2025).</p>
+  <p><span class="label">Visual:</span> Split slide. Left: leaf photo and quote card. Right: forecast icon and distance/cost numbers. Amber callout at the bottom.</p>
+  <p><span class="label">Speaker notes (35s):</span> “Start with Mr. Kenneth’s quote. Then the two decisions. Then the cost: 15–25% loss, UGX 250,000–600,000+ per acre; access to treatment 5.2/10; value of fast diagnosis 8.8/10; extension 1:2,500–3,000. Land the insight: all five phone respondents said weather and planting timing, not disease, was the bigger loss driver. That is why KawaAI has two pillars, not one.”</p>
+  <p><span class="label">Transition:</span> “So why is this still unsolved?”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 03 — Competition / Alternative</h3>
+  <p><span class="label">On-slide headline:</span> Farmers choose between scarce experts and tools that do not know coffee.</p>
+  <p><span class="label">Subhead:</span> No existing tool answers both coffee questions.</p>
+  <p><span class="label">Matrix columns:</span> KawaAI · PlantVillage Nuru · Plantix/FarmFundi · MAAIF extension · Radio/UNMA.</p>
+  <p><span class="label">Matrix rows:</span> Coffee-specific · Ugandan classes · Confidence and inconclusive · Verified treatment ranking with UGX cost and impact · Weather-to-activity · Offline · Local language · Expert escalation.</p>
+  <p><span class="label">Callout:</span> Nuru is excellent — for other crops. KawaAI is built for coffee.</p>
+  <p><span class="label">Visual:</span> Five-column matrix. KawaAI highlighted in green. Small respect note for Nuru.</p>
+  <p><span class="label">Speaker notes (25s):</span> “Respect Nuru: free, offline, excellent for cassava, maize and sweet potato. But it is not coffee-specific, and it does not rank Ugandan treatments with cost and environmental impact or turn a forecast into farm actions. Plantix is broad. MAAIF is trusted but scarce. Radio is broad. KawaAI is the only one that answers both coffee questions.”</p>
+  <p><span class="label">Transition:</span> “Here is how we answer both.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 04 — Solution</h3>
+  <p><span class="label">On-slide headline:</span> One photo. One forecast. Two clear answers.</p>
+  <p><span class="label">Subhead:</span> Diagnosis with confidence. Treatment with cost, impact and safety. Weather turned into action.</p>
+  <p><span class="label">Body:</span> 5 classes: Healthy, Leaf Rust, Phoma, Cercospora, Leaf Miner · Confidence: ≥75 normal, 60–75 retake, &lt;60 inconclusive · Verified treatments only; ranked by effectiveness, impact, cost, preference · Weather rules → spray, mulch, inspect · Offline-first; queued scans.</p>
+  <p><span class="label">Callout:</span> Not a diagnosis. Not a prescription. Escalate when unsure.</p>
+  <p><span class="label">Visual:</span> Two phone mockups. Left: diagnosis result and treatment card with effectiveness, UGX cost, impact, withdrawal, precautions and source. Right: weather and activity advice with “last updated.” Thin flow line underneath: Photo → confidence → treatment; Forecast → rules → action.</p>
+  <p><span class="label">Speaker notes (40s):</span> “Walk the journey: photo → confidence score → top alternatives → ranked treatments with UGX cost, environmental impact, dosage, withdrawal and precautions, all from verified sources. Then the second lane: district forecast → plain farm actions. Confidence is central: 75/60 thresholds; the inconclusive state is a feature, not a failure. Say it plainly: not a diagnosis, not a prescription; no uprooting without expert confirmation.”</p>
+  <p><span class="label">Transition:</span> “We did not design this in a room. We built it with farmers.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 05 — Traction</h3>
+  <p><span class="label">On-slide headline:</span> In 12 weeks: built, reviewed, tested.</p>
+  <p><span class="label">Subhead:</span> A working MVP, shaped by farmers.</p>
+  <p><span class="label">Body:</span> 61,769 cleaned images · 30,000-image balanced MVP set · 5 classes · 16 screens · 4 agronomist review sessions · 12-farmer pilot · Google Play internal testing.</p>
+  <p><span class="label">Footnote:</span> ~99% on curated evaluation set; real farmer-image validation is next. Internal testing, not public launch.</p>
+  <p><span class="label">Visual:</span> Horizontal timeline with dates and status chips: Dataset → Model → Agronomist review → App → Pilot → Play internal. Three screenshots: diagnosis, treatment, weather. One pilot photo or feedback form.</p>
+  <p><span class="label">Speaker notes (30s):</span> “12-week sprint: 61,769 images cleaned; 30,000-image balanced set; five classes; 16 screens; four agronomist sessions; 12-farmer pilot; Play internal. Say the caveat in one line: 99% on a curated set, field validation next. Then the lesson: we started broad and narrowed to the two decisions farmers told us mattered.”</p>
+  <p><span class="label">Transition:</span> “The build is real. The business question is next.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 06 — Business Model</h3>
+  <p><span class="label">On-slide headline:</span> Free for farmers. Paid by cooperatives and institutions.</p>
+  <p><span class="label">Subhead:</span> Three models to test. No committed price.</p>
+  <p><span class="label">Body:</span> Farmer: free · Cooperative: licence to test — dashboard, history, training · Institution: partnership to test — extension, NGOs, research, input suppliers · Willingness to pay: not yet tested · Next pilot tests it.</p>
+  <p><span class="label">Visual:</span> Three-column model: Farmer / Cooperative / Institution. “To test” stamp. Small Lean Canvas strip at the bottom: problem, segment, UVP, channel, revenue hypothesis, cost drivers.</p>
+  <p><span class="label">Speaker notes (25s):</span> “Farmers free. Cooperatives and institutions pay for guidance, oversight and aggregate insight. Three models to test: individual micro-payment, cooperative licence, institutional partnership. We have not tested willingness to pay; the next pilot will. Do not quote a price as committed.”</p>
+  <p><span class="label">Transition:</span> “If it works, the impact is direct.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 07 — Impact</h3>
+  <p><span class="label">On-slide headline:</span> Earlier detection. Better timing. Protected income.</p>
+  <p><span class="label">Subhead:</span> The change we are designing for.</p>
+  <p><span class="label">Body:</span> Spot → scan → confidence + treatment + cost → confirm with extension → treat before spread · Weather → spray, mulch, inspect · 15–25% loss at stake · 5/5 demand · 8.8/10 urgency.</p>
+  <p><span class="label">Callout:</span> Field-reported. Impact outcomes are a theory of change, not yet measured.</p>
+  <p><span class="label">Visual:</span> Theory-of-change chain: Inputs → Activities → Outputs → Outcomes → Long-term change. Before/after farmer journey strip. One farmer quote.</p>
+  <p><span class="label">Speaker notes (25s):</span> “One farmer story: spot on a leaf → scan → confidence + treatment + cost → confirm with extension → treat before it spreads. Weather tells them when to spray. Map the chain: inputs → activities → outputs → outcomes → long-term. Use 15–25% and 5/5 demand; label it field-reported.”</p>
+  <p><span class="label">Transition:</span> “What does it cost to get there?”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 08 — Financials</h3>
+  <p><span class="label">On-slide headline:</span> US$2,000 is the milestone gap.</p>
+  <p><span class="label">Subhead:</span> Pre-revenue. Milestone-funded. Specific.</p>
+  <p><span class="label">Body:</span> Existing TES budget: UGX 700,000 · Prize: US$2,000 · Funds: local images for Wilt, Twig Borer and Red Blister; agronomist validation; 12-farmer pilot; server/domain; Play internal; contingency · Unlocks: validated model, 100-farmer pilot, public release.</p>
+  <p><span class="label">Visual:</span> Two bars: “Existing TES budget UGX 700,000” versus “Prize US$2,000.” Simple use-of-funds table with categories. Arrows to “what it unlocks.”</p>
+  <p><span class="label">Speaker notes (25s):</span> “$2,000 is the milestone gap. The existing UGX 700,000 TES budget covers the sprint. The prize funds local images for Wilt, Twig Borer and Red Blister, agronomist validation, a 12-farmer pilot, server/domain, Play internal and contingency. Pre-revenue; no fake forecast. Show what the $2k unlocks.”</p>
+  <p><span class="label">Transition:</span> “The team to deliver it is small and focused.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 09 — Team</h3>
+  <p><span class="label">On-slide headline:</span> A Makerere team that built it — and knows what is missing.</p>
+  <p><span class="label">Subhead:</span> Builders, field access, expert support.</p>
+  <p><span class="label">Body:</span> Opoka Eric — Team lead, backend and ML · Ojok Eric — Android · Opeto Isaac — Product, data and business · Supported by MIIC coaches, agronomists, Kibinje · Gap: agronomist on team, field officer, UI/UX.</p>
+  <p><span class="label">Visual:</span> Three headshots or initials with roles. A “what we built” line. A separate “what is missing” box with three items and how the ask fills them.</p>
+  <p><span class="label">Speaker notes (20s):</span> “Three core members: Opoka, backend/ML; Ojok, Android; Opeto, product/data/business. Supported by MIIC coaches and agronomists. We built the MVP. What is missing: an agronomist on the team, a field officer, and UI/UX support. The ask fills these.”</p>
+  <p><span class="label">Transition:</span> “Here is the plan.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 10 — Plan</h3>
+  <p><span class="label">On-slide headline:</span> 12 months: seven classes, on-device, Luganda, 100 farmers.</p>
+  <p><span class="label">Subhead:</span> A credible sequence from validated MVP to cooperative pilot.</p>
+  <p><span class="label">Body:</span> 1–3 months: local images, 7 classes, Kibinje 100-farmer pilot, Luganda, public release · 4–6 months: on-device TFLite, Swahili, cooperative dashboard, 1,000 farmers · 7–12 months: more pests, SMS/USSD, regional expansion, first paid contracts.</p>
+  <p><span class="label">Visual:</span> Three-column timeline with milestone and need in each block. A small “today” marker at the start.</p>
+  <p><span class="label">Speaker notes (25s):</span> “1–3 months: seven classes, local images, 100-farmer Kibinje pilot, Luganda, public release. 4–6: on-device TFLite, Swahili, cooperative dashboard, 1,000 farmers. 7–12: additional pests, SMS/USSD, regional expansion, first paid cooperative contracts. Keep it credible.”</p>
+  <p><span class="label">Transition:</span> “That is what the ask unlocks.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 11 — Opportunity / Ask</h3>
+  <p><span class="label">On-slide headline:</span> The ask: US$2,000, a 100-farmer pilot, and agronomist mentorship.</p>
+  <p><span class="label">Subhead:</span> Financial and non-financial support.</p>
+  <p><span class="label">Body:</span> US$2,000 prize · Kibinje 100-farmer pilot · Agronomist mentorship · MAAIF and cooperative introductions · 12 lead farmers · Unlocks: validated model, pilot, public release, next-stage evidence.</p>
+  <p><span class="label">Visual:</span> Bold ask box with three lines. Three arrows to “what it unlocks.” Contact details at the bottom.</p>
+  <p><span class="label">Speaker notes (20s):</span> “The ask: $2,000 prize, a 100-farmer pilot, agronomist mentorship, MAAIF and cooperative introductions. What it unlocks: a validated model on farmer images, a 100-farmer pilot, a public release, and the evidence for the next stage. Make it an invitation.”</p>
+  <p><span class="label">Transition:</span> “Coffee care, made clearer.”</p>
+</div>
+
+<div class="slide">
+  <h3>Slide 12 — Closing</h3>
+  <p><span class="label">On-slide headline:</span> Coffee care made clearer — starting with the next 100.</p>
+  <p><span class="label">Subhead:</span> Thank you.</p>
+  <p><span class="label">Body:</span> Demo: [link/QR] · Contact: [emails] · KawaAI.</p>
+  <p><span class="label">Visual:</span> Full-bleed farmer or coffee-leaf photo. KawaAI logo. “Demo: [link/QR].” Contact details.</p>
+  <p><span class="label">Speaker notes (10s):</span> “Close with the vision: coffee care made clearer for every farmer. Invite them to the demo. Contact details. Thank you.”</p>
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>7. 60-Second Pitch (Verbatim)</h2>
+<div class="note">
+<p>KawaAI is an offline-first Android companion for Ugandan coffee farmers. A farmer makes two decisions every season: what is wrong with my coffee, and when should I act. Today those decisions are guesswork. Farmers lose 15–25% of the crop. Access to the right treatment is 5.2 out of 10. The nearest agronomist can be 12–25 kilometres away. Existing tools are generic, or they do not know coffee. KawaAI answers both questions. One photo gives a confidence-scored diagnosis and a ranked, verified treatment plan with UGX cost, environmental impact and safety. One forecast becomes a week of farm actions: when to spray, mulch or inspect. We are a Makerere team. In 12 weeks we built the MVP, reviewed it with agronomists and tested it with 12 farmers. We are asking for the US$2,000 prize to validate it on real farmer images and run a 100-farmer pilot with Kibinje cooperative. Coffee care, made clearer — starting with the next 100.</p>
+</div>
+
+<h2>8. Q&amp;A Preparation</h2>
+<table>
+  <thead><tr><th style="width:33%">Question</th><th style="width:67%">30-Second Answer</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Your 99% accuracy is on a curated set. Is that real?</strong></td><td>No — and we say so on the slide. It is 99% on a curated 30,000-image evaluation set, not farmer-captured photos. Our release gates are macro F1 ≥0.85, per-class recall ≥0.75, precision ≥0.70, calibration error ≤0.10, top-3 ≥0.95. The next milestone is real-farmer-image validation and recalibrated thresholds. Until then, the app shows confidence and can say “inconclusive.”</td></tr>
+    <tr><td><strong>The three biggest threats are missing. Why trust it?</strong></td><td>Coffee Wilt Disease, Twig Borer and Red Blister are not in the five classes yet. That is the specific gap the US$2,000 closes: local image collection, lab labelling and agronomist validation. The app does not pretend: low confidence returns inconclusive and escalates. It never recommends uprooting without expert confirmation.</td></tr>
+    <tr><td><strong>How are you different from PlantVillage Nuru?</strong></td><td>Nuru is excellent, free and offline, but it is not coffee-specific. KawaAI is coffee-only: five Ugandan classes, verified treatment ranking with UGX cost and environmental impact, and weather turned into farm actions. We see Nuru as complementary, not a competitor.</td></tr>
+    <tr><td><strong>Will farmers pay?</strong></td><td>We do not know yet, and we do not claim to. Farmers are free in the pilot. We are testing three payer models: cooperative licence, institutional partnership and individual micro-payment. Cooperatives and institutions already budget for extension and oversight, so that is the most credible first payer.</td></tr>
+    <tr><td><strong>Why only US$2,000? Is that enough?</strong></td><td>It is milestone funding, not full runway. The existing UGX 700,000 TES budget covers the sprint. The prize funds the specific gap: local images for the missing threats, agronomist validation, a 12-farmer pilot, server/domain, Play internal and contingency. It unlocks the evidence for the next stage.</td></tr>
+    <tr><td><strong>Is this just a wrapper around an AI model?</strong></td><td>No. It is offline-first, with a curated dataset, confidence calibration, deterministic safety gates, a verified treatment database and weather rules. It is not a generative chatbot. The value is in the curated coffee data and the safety logic, not a model call.</td></tr>
+    <tr><td><strong>What about fake seedlings and planting failure?</strong></td><td>Farmers raised it, and it is real. It is out of scope for this MVP because it needs a different dataset and different partners. We focused on the two decisions where we can be credible now: diagnosis/treatment and weather timing. Weather timing addresses part of the planting-failure problem.</td></tr>
+    <tr><td><strong>How will you measure impact?</strong></td><td>In the pilot: time to diagnosis, correct treatment choice, confidence calibration, follow-up confirmation, and self-reported yield protection. We will baseline before the pilot. We are not claiming measured yield impact yet; slide 7 labels it a theory of change.</td></tr>
+    <tr><td><strong>Why should we trust this team?</strong></td><td>We built the MVP in 12 weeks, ran four agronomist reviews, tested with 12 farmers and shipped to Play internal. We have field access through Kibinje and MIIC. We also name our gap: an agronomist on the team, a field officer and UI/UX support. The ask fills that gap.</td></tr>
+    <tr><td><strong>What about data privacy and farmer photos?</strong></td><td>Photos are used with consent, stored locally first, and anonymised for model improvement. We do not sell farmer data. We will follow Uganda’s Data Protection and Privacy Act and use cooperative agreements. Farmers can delete their data.</td></tr>
+    <tr><td><strong>Why won’t MAAIF or extension officers see you as competition?</strong></td><td>We are a second opinion and a case record for extension officers, not a replacement. The ratio is 1:2,500–3,000, so they cannot be everywhere. We help them triage: confidence-scored cases, history, and escalation. The pilots are designed with extension and cooperative partners.</td></tr>
+    <tr><td><strong>What if the model is wrong in the field?</strong></td><td>The app shows confidence, top alternatives and an inconclusive state. It recommends confirming with an extension officer before major action. Every scan can feed a feedback loop for recalibration. Safety is a feature: we would rather say “I am not sure” than give a confident wrong answer.</td></tr>
+    <tr><td><strong>How do you handle pesticide safety?</strong></td><td>Treatments come from verified sources, with dosage, withdrawal period and precautions. Agronomists review the database. The app does not prescribe; it recommends and escalates. It never tells a farmer to uproot without expert confirmation.</td></tr>
+  </tbody>
+</table>
+
+<div class="pagebreak"></div>
+
+<h2>9. Design Direction</h2>
+<h3>Palette</h3>
+<table>
+  <thead><tr><th style="width:28%">Colour</th><th style="width:22%">Hex</th><th style="width:50%">Use</th></tr></thead>
+  <tbody>
+    <tr><td>Deep coffee green</td><td><code>#1F3D2B</code></td><td>Headlines, dark backgrounds</td></tr>
+    <tr><td>Leaf green</td><td><code>#2E7D32</code></td><td>Primary accent, tick marks</td></tr>
+    <tr><td>Harvest amber</td><td><code>#F2A900</code></td><td>Numbers, callouts</td></tr>
+    <tr><td>Soil brown</td><td><code>#5D4037</code></td><td>Secondary text</td></tr>
+    <tr><td>Off-white</td><td><code>#F7F5EF</code></td><td>Slide background</td></tr>
+    <tr><td>Alert red</td><td><code>#C62828</code></td><td>Safety only, never decoration</td></tr>
+  </tbody>
+</table>
+
+<h3>Typography</h3>
+<ul>
+  <li><strong>Headlines:</strong> bold sans-serif (Inter, Manrope or Poppins), 36–44pt.</li>
+  <li><strong>Body:</strong> 18–22pt, maximum five lines per slide.</li>
+  <li><strong>Numbers:</strong> extra bold, 48–64pt.</li>
+  <li>Avoid long paragraphs. One idea per slide.</li>
+</ul>
+
+<h3>Imagery</h3>
+<ul>
+  <li>Real Ugandan coffee farmers, leaves, hands and cooperative scenes.</li>
+  <li>Get consent and credit photographers.</li>
+  <li>Avoid generic AI-generated “African farmer” imagery.</li>
+  <li>Use phone mockups with real screenshots, not concept art.</li>
+</ul>
+
+<h3>Data visuals</h3>
+<ul>
+  <li>One chart or matrix per slide, maximum.</li>
+  <li>Label numbers directly; avoid legends.</li>
+  <li>Green for KawaAI, grey for alternatives, amber for the gap.</li>
+  <li>Always footnote field-reported versus verified versus illustrative.</li>
+</ul>
+
+<h3>Slide template</h3>
+<ul>
+  <li>Top: headline.</li>
+  <li>Left: evidence or body.</li>
+  <li>Right: visual.</li>
+  <li>Footer: slide number · “KawaAI · MIIC TES Demo Day 2026.”</li>
+  <li>Consistent margins, 16:9, high contrast.</li>
+</ul>
+
+<h3>Demo</h3>
+<ul>
+  <li>20–30 seconds maximum.</li>
+  <li>Show one diagnosis and one weather action.</li>
+  <li>Have a recorded backup and static screenshots.</li>
+  <li>Test offline mode before the day.</li>
+</ul>
+
+<h3>Words to use and avoid</h3>
+<p><span class="keep">Use:</span> offline-first · confidence-scored · verified · field-reported · milestone · next 100 · cooperative pilot.</p>
+<p><span class="avoid">Avoid:</span> revolutionary · AI-powered · 97.3% · US$310M · marketplace · 50,000 farmers · guaranteed · disruptive.</p>
+
+<h2>10. Rehearsal and Delivery Plan</h2>
+<p><strong>Target:</strong> 4:45, hard stop 5:00.</p>
+<h3>Checkpoints</h3>
+<ul>
+  <li>0:55 — end of problem.</li>
+  <li>2:00 — end of solution.</li>
+  <li>3:45 — end of financials.</li>
+  <li>4:50 — ask complete.</li>
+</ul>
+<h3>Run-throughs</h3>
+<ol>
+  <li><strong>Read-through:</strong> script only, no slides. Fix awkward phrases.</li>
+  <li><strong>Timed run:</strong> slides and clicker. Mark any slide over its budget.</li>
+  <li><strong>Final run:</strong> full pitch plus 10 Q&amp;A questions. Record on phone.</li>
+</ol>
+<h3>Drills</h3>
+<ul>
+  <li>Q&amp;A: 30 seconds per answer, no more.</li>
+  <li>Demo: 20 seconds, offline, backup video ready.</li>
+  <li>Transitions: practise the last sentence of each slide into the next headline.</li>
+</ul>
+<h3>Day-before checklist</h3>
+<ul>
+  <li>16:9 slides; fonts embedded; PDF backup.</li>
+  <li>Clicker batteries; laptop charged; HDMI adapter.</li>
+  <li>Water; arrive early; test projector.</li>
+  <li>Printed one-page run sheet with timings and Q&amp;A prompts.</li>
+</ul>
+
+<h2>11. Appendix Slides (Backup Only)</h2>
+<ul>
+  <li><strong>A1:</strong> Accuracy methodology and release gates.</li>
+  <li><strong>A2:</strong> Dataset manifest — 61,769 cleaned; 30,000 balanced; five classes.</li>
+  <li><strong>A3:</strong> Treatment scoring and safety rules.</li>
+  <li><strong>A4:</strong> Weather rules table.</li>
+  <li><strong>A5:</strong> Competitor matrix detail.</li>
+  <li><strong>A6:</strong> 12-farmer pilot feedback and fixes.</li>
+  <li><strong>A7:</strong> Budget detail — UGX 700,000 plus US$2,000.</li>
+  <li><strong>A8:</strong> Team bios and advisors.</li>
+  <li><strong>A9:</strong> Roadmap detail.</li>
+  <li><strong>A10:</strong> Sources for national statistics.</li>
+</ul>
+
+<div class="warn">
+  <strong>Appendix is not a dumping ground.</strong> Only include an appendix slide if it answers a likely judge question. Do not put the old KawaAI narrative in the appendix.
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>12. Old KawaAI Claims: Do Not Use</h2>
+<p>These belong to the old, broader KawaAI concept. They are not part of the new two-pillar product. Do not put them on slides, in speaker notes, or in the appendix.</p>
+<ul>
+  <li>Price signals, market listings, cooperative bulk ordering, payments or marketplace.</li>
+  <li>Yield or revenue forecasting, season calendars.</li>
+  <li>The four-provider AI ensemble (Gemini, Claude, Plant.id, PlantNet).</li>
+  <li>33 screens, 120 endpoints, 301 tests, 31 districts, 97.3% test accuracy, a live Render backend.</li>
+  <li>The US$310M serviceable market and the US$150,000 raise.</li>
+  <li>US$300/month cooperative SaaS, 3% commission, US$25/farm/month premium diagnostics.</li>
+  <li>“50,000 farmers” adoption claims.</li>
+  <li>Any claim that the ~99% figure is field accuracy.</li>
+  <li>Any claim that Coffee Wilt Disease, Twig Borer or Red Blister are currently supported.</li>
+  <li>Any claim that the app is a public Play Store launch.</li>
+</ul>
+
+<h2>13. Confirm Before Final Lock</h2>
+<ol>
+  <li><strong>Team:</strong> keep three core members, or add Kayanja Jonathan and Kintu Benjamin? <code>[CONFIRM]</code></li>
+  <li><strong>Dates:</strong> use 8–30 November 2026 sprint, 26–28 November pilot, 27–30 November Play internal? <code>[CONFIRM]</code></li>
+  <li><strong>Pilot:</strong> is the ask the Kibinje 100-farmer pilot with 12 lead farmers, or a new 12-farmer cohort? <code>[CONFIRM]</code></li>
+  <li><strong>Contacts:</strong> what demo link, emails and QR code should appear on slides 11 and 12? <code>[CONFIRM]</code></li>
+  <li><strong>Quote permissions:</strong> confirm that Mr. Kenneth and the other farmers/officers can be attributed by name, or anonymise them. <code>[CONFIRM]</code></li>
+  <li><strong>Agronomist sessions:</strong> have the dates and names ready for the traction slide and Q&amp;A. <code>[CONFIRM]</code></li>
+</ol>
+
+<h2>14. Source and Evidence Notes</h2>
+<h3>National statistics — cite in appendix A10</h3>
+<ul>
+  <li>1.7M coffee households.</li>
+  <li>8.4M bags exported in the 12 months to October 2025; US$2.4B in earnings.</li>
+  <li>20–40% of yield lost to pests and diseases each season.</li>
+  <li>Extension ratio 1:2,500–3,000.</li>
+  <li>Use the latest UCDA/UBOS/MAAIF source and date. Do not cite “2026” without a document.</li>
+</ul>
+
+<h3>Own evidence — have the files ready</h3>
+<ul>
+  <li><strong>Dataset manifest:</strong> 61,769 valid images cleaned and deduplicated; 30,000-image balanced MVP set; five classes.</li>
+  <li><strong>Model evaluation:</strong> ~99% on the curated evaluation set; gates macro F1 ≥0.85, per-class recall ≥0.75, precision ≥0.70, ECE ≤0.10, top-3 ≥0.95.</li>
+  <li><strong>Agronomist reviews:</strong> four sessions; dates and names.</li>
+  <li><strong>Pilot:</strong> 12 farmers; feedback forms; priority fixes applied.</li>
+  <li><strong>Release:</strong> Google Play internal testing; not public launch.</li>
+  <li><strong>Budget:</strong> UGX 700,000 TES milestone budget; use-of-funds breakdown.</li>
+</ul>
+
+<h3>Field evidence — label as field-reported (n=5)</h3>
+<ul>
+  <li>15–25% annual yield loss.</li>
+  <li>UGX 250,000–600,000+ per acre per season; worst case UGX 850,000–6,000,000.</li>
+  <li>8.8/10 demand for fast diagnosis; 5.2/10 access to treatment.</li>
+  <li>12–25 km to an agronomist; UGX 36,000 round trip.</li>
+  <li>3/5 weak or poor garden network.</li>
+  <li>5/5 asked for Luganda; 4/5 prefer cooperative-led rollout.</li>
+  <li>5/5 say planting failure outweighs disease.</li>
+  <li>Quotes from Kenneth, a female cooperative leader, Daniel, Ivan and Davis — with permission.</li>
+</ul>
+
+<h3>Product facts — verify against the build before Demo Day</h3>
+<ul>
+  <li>16 screens.</li>
+  <li>Five classes: Healthy, Coffee Leaf Rust, Phoma, Cercospora, Leaf Miner.</li>
+  <li>Confidence thresholds: ≥75% normal; 60–75% moderate/retake; &lt;60% inconclusive.</li>
+  <li>Symptom fusion: 0.75 image + 0.25 symptoms; disagreement cap 70%.</li>
+  <li>Treatment score: 0.50 effectiveness + 0.25 environmental impact + 0.15 cost + 0.10 preference; verified treatments only.</li>
+  <li>Weather rules: rain &lt;20% for 3 days → mulch; rain within 24h → delay spraying; rain in 3–4 days during flowering → plan spraying; humidity ≥80% for 3 days → rust/Cercospora watch; no rain 14 days during fruiting → drought alert; wind &gt;20 km/h → avoid spraying; cached label after 6h offline.</li>
+  <li>Offline cache, queued scans, Luganda roadmap, on-device TFLite roadmap.</li>
+</ul>
+
+<div class="note">
+  <strong>Final rule for the slide-building AI:</strong> if a fact is not in this brief, do not invent it. If a fact is marked <code>[CONFIRM]</code>, leave the placeholder visible. If a claim is field-reported, label it. If a claim belongs to the old KawaAI, leave it out. The pitch wins on focus and honesty, not on inflated numbers.
+</div>
+
+<p class="small" style="margin-top:24px; border-top:1px solid #ccc; padding-top:8px;">
+  KawaAI Pitch Master Brief · Draft v1 · 13 November 2026 · Prepared for MIIC TES Demo Day 2026.
+</p>
+
+</body>
+</html>
