@@ -26,17 +26,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kawaai.app.R
+import com.kawaai.app.core.UgandaDistricts
 import com.kawaai.app.ui.MainViewModel
 import com.kawaai.app.ui.components.FieldLabel
 import com.kawaai.app.ui.components.KawaPrimaryButton
 import com.kawaai.app.ui.components.StepProgress
 import com.kawaai.app.ui.theme.*
 
-private val DISTRICTS = listOf(
-    "Mbale", "Bugisu", "Kasese", "Mbarara", "Masaka", "Luwero", "Mukono",
-    "Kabale", "Rukungiri", "Bushenyi", "Nebbi", "Zombo", "Kapchorwa",
-    "Sironko", "Bududa", "Manafwa", "Other",
-)
 private val VARIETIES = listOf("Robusta", "Arabica", "Mixed")
 
 private fun isValidPhone(p: String) = p.filter(Char::isDigit).length in 9..10
@@ -68,7 +64,8 @@ fun RegisterScreen(
     LaunchedEffect(Unit) { viewModel.clearAuthError() }
 
     val step1Valid = fullName.isNotBlank() && isValidPhone(phone)
-    val step2Valid = district.isNotBlank() && variety.isNotBlank()
+    val districtValue = UgandaDistricts.resolve(district, districtSearch)
+    val step2Valid = districtValue.isNotBlank() && variety.isNotBlank()
     val step3Valid = if (usePin) secret.length == 4 else secret.length >= 8 && secret == confirmSecret
 
     Scaffold(
@@ -125,7 +122,10 @@ fun RegisterScreen(
                     )
                     2 -> Step2(
                         districtSearch = districtSearch,
-                        onDistrictSearch = { districtSearch = it },
+                        onDistrictSearch = {
+                            districtSearch = it
+                            if (it != district) district = ""
+                        },
                         district = district,
                         onDistrict = {
                             district = it
@@ -189,7 +189,7 @@ fun RegisterScreen(
                             viewModel.register(
                                 fullName = fullName,
                                 phone = phone,
-                                district = district,
+                                district = districtValue,
                                 farmSizeAcres = farmSize.toFloat(),
                                 coffeeVariety = variety,
                                 secret = secret,
@@ -317,7 +317,8 @@ private fun Step2(
     variety: String,
     onVariety: (String) -> Unit,
 ) {
-    val filtered = DISTRICTS.filter { it.contains(districtSearch, ignoreCase = true) }
+    val filtered = UgandaDistricts.matches(districtSearch)
+    val selectedDistrict = UgandaDistricts.resolve(district, districtSearch)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(
             stringResource(R.string.register_step2_heading),
@@ -353,7 +354,7 @@ private fun Step2(
             if (districtSearch.isNotBlank()) {
                 Surface(shape = RoundedCornerShape(12.dp), shadowElevation = 4.dp) {
                     Column {
-                        filtered.take(6).forEach { item ->
+                        filtered.forEach { item ->
                             Text(
                                 item,
                                 modifier = Modifier
@@ -361,15 +362,38 @@ private fun Step2(
                                     .clickable { onDistrict(item) }
                                     .padding(14.dp),
                                 fontSize = 16.sp,
-                                color = if (item == district) KawaGreen else TextPrimary,
-                                fontWeight = if (item == district) FontWeight.Bold else FontWeight.Normal,
+                                color = if (item.equals(selectedDistrict, ignoreCase = true)) {
+                                    KawaGreen
+                                } else {
+                                    TextPrimary
+                                },
+                                fontWeight = if (item.equals(selectedDistrict, ignoreCase = true)) {
+                                    FontWeight.Bold
+                                } else {
+                                    FontWeight.Normal
+                                },
                             )
                             HorizontalDivider(color = MintBorder)
+                        }
+                        if (!UgandaDistricts.hasExact(districtSearch)) {
+                            Text(
+                                stringResource(
+                                    R.string.district_use_typed,
+                                    districtSearch.trim(),
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onDistrict(districtSearch.trim()) }
+                                    .padding(14.dp),
+                                fontSize = 16.sp,
+                                color = KawaGreen,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
                     }
                 }
             }
-            if (district.isNotBlank()) {
+            if (selectedDistrict.isNotBlank()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.CheckCircle,
@@ -379,7 +403,7 @@ private fun Step2(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        district,
+                        selectedDistrict,
                         fontSize = 15.sp,
                         color = KawaGreen,
                         fontWeight = FontWeight.SemiBold,

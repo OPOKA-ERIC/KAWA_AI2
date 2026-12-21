@@ -48,6 +48,7 @@
     <string name="placeholder_full_name">Enter your full name</string>
     <string name="label_district">District</string>
     <string name="placeholder_district_search">Search district…</string>
+    <string name="district_use_typed">Use \"%1$s\"</string>
     <string name="label_farm_size">Farm Size (Acres)</string>
     <string name="label_coffee_variety">Coffee Variety</string>
     <string name="label_pin_faster">4-Digit PIN (faster login)</string>

@@ -11,17 +11,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kawaai.app.R
+import com.kawaai.app.core.UgandaDistricts
 import com.kawaai.app.domain.model.FarmProfile
 import com.kawaai.app.ui.MainViewModel
 import com.kawaai.app.ui.components.*
 import com.kawaai.app.ui.theme.*
 
-private val DISTRICTS = listOf(
-    "Mbale", "Bugisu", "Kasese", "Mbarara", "Masaka", "Luwero", "Mukono",
-    "Kabale", "Rukungiri", "Bushenyi", "Nebbi", "Zombo", "Kapchorwa",
-    "Sironko", "Bududa", "Manafwa", "Kampala", "Jinja", "Gulu", "Lira",
-    "Fort Portal", "Hoima", "Soroti", "Tororo", "Iganga", "Wakiso", "Other",
-)
 private val VARIETIES = listOf("Robusta", "Arabica", "Mixed")
 
 @Composable
@@ -93,7 +88,7 @@ fun ProfileScreen(
             KawaDropdownField(
                 label = stringResource(R.string.label_district),
                 placeholder = stringResource(R.string.placeholder_district_search),
-                options = DISTRICTS,
+                options = UgandaDistricts.all,
                 selected = district.ifBlank { null },
                 onSelect = { district = it },
             )
