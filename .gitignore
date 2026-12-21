@@ -68,6 +68,9 @@ ml/exports/*
 *.safetensors
 # The shipped on-device model is part of the app, not a training artifact.
 !android/app/src/main/assets/*.tflite
+# Trained deliverables kept in the shared models folder.
+!models/*.pth
+!models/*.keras
 
 # ---------- OS / editors ----------
 .DS_Store
