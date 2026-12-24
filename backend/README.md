@@ -6,24 +6,20 @@ Refer to **Section 12** of [`../docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf`
 
 ## Current state
 
-Directory scaffold only. The service, requirements, and Dockerfile are added in Phase 4 once the model baseline exists.
+Partner API v0.1 is implemented and tested:
 
-## Planned layout
+- `POST /v1/disease/analyze` — image analysis with partner references and idempotent `request_id`
+- `GET /v1/analysis/{id}`, `GET /v1/diseases`, `GET /v1/usage`, `GET /v1/health`
+- `POST /v1/feedback` — farmer/agronomist corrections and training consent (learning loop input)
+- `GET /portal` — developer portal; `GET /docs` — interactive OpenAPI reference
+- `python -m app.cli` — partner onboarding and key management (keys are shown once; only hashes are stored)
+- Database schema: `supabase/migrations/20261224000000_b2b_api.sql` (applied and tested on PostgreSQL 16)
 
-```
-backend/
-├── app/
-│   ├── main.py
-│   ├── core/        config, security (Supabase JWT/JWKS), logging
-│   ├── api/         deps.py, v1/ (diagnose, treatments, diseases, weather, feedback)
-│   ├── services/    inference, symptoms, ranking, storage
-│   ├── schemas/     pydantic request/response models
-│   └── db/          Supabase client and queries
-├── models/          weights mounted at runtime (not committed)
-├── tests/
-├── requirements.txt
-└── Dockerfile
-```
+Not yet built: weather advisory endpoints, the usage/billing ledger and revenue-share calculations,
+self-service partner sign-up, and the retraining pipeline behind `/v1/feedback`.
+
+Model served here is `models/student_best.keras` (5 classes). The Android app keeps its own 4-class
+offline model; the two are not interchangeable (see `ml/README.md`).
 
 ## Local development
 
