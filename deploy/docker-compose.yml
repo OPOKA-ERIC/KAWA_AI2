@@ -1,0 +1,71 @@
+# KawaAI production stack for a single server (tested target: 12 GB RAM VPS).
+#   cp .env.example .env   # then edit DOMAIN and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#
+# Only Caddy publishes ports (80/443). The API and database live on the private network.
+# Services on this same Docker network (for example KawaAI's own backend) reach the API at
+# http://api:8000 without going through the public internet.
+
+name: kawaai
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kawaai
+      POSTGRES_USER: kawaai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kawaai -d kawaai"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    mem_limit: 2g
+    shm_size: 256m
+
+  api:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://kawaai:${POSTGRES_PASSWORD}@db:5432/kawaai
+      MODEL_PATH: /models/student_best.keras
+      COOKIE_SECURE: "true"
+    volumes:
+      - ../models:/models:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+    mem_limit: 4g
+    # TensorFlow loads the model once (about 0.5 GB); the rest is headroom for uploads.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    networks: [internal]
+    mem_limit: 256m
+
+networks:
+  internal: {}
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
