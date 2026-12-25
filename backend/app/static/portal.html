@@ -5,99 +5,220 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KawaAI Developer Portal</title>
 <style>
-  :root { --green:#1F3D2B; --gold:#F2A900; --ink:#222; --muted:#5b6660; --line:#d9ddd9; --bg:#fbfbf8; }
+  :root {
+    --green: #1F3D2B; --green-2: #2E5B40; --gold: #F2A900; --ink: #1d2420; --muted: #5b6660;
+    --line: #dde2dd; --bg: #f6f7f4; --card: #ffffff; --code: #14191a; --ok: #2E7D32; --warn: #B26A00; --bad: #C62828;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
-  header { background:var(--green); color:#fff; padding:28px 32px; border-bottom:4px solid var(--gold); }
-  header h1 { margin:0; font-size:24px; font-weight:600; }
-  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
-  nav { background:#fff; border-bottom:1px solid var(--line); padding:10px 32px; position:sticky; top:0; }
-  nav a { color:var(--green); text-decoration:none; margin-right:20px; font-size:14px; font-weight:600; }
-  main { max-width:960px; margin:0 auto; padding:24px 32px 64px; }
-  section { margin:32px 0; }
-  h2 { color:var(--green); font-size:20px; border-bottom:1px solid var(--line); padding-bottom:6px; }
-  h3 { color:var(--green); font-size:16px; margin:20px 0 6px; }
-  code, pre { font-family: Consolas, "Courier New", monospace; font-size:13px; }
-  pre { background:#1e2420; color:#e8efe9; padding:14px 16px; border-radius:6px; overflow-x:auto; }
-  :not(pre) > code { background:#eef1ee; padding:1px 5px; border-radius:3px; }
-  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; background:#fff; }
-  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
-  th { background:var(--green); color:#fff; font-weight:600; }
-  .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:3px; color:#fff; }
-  .get { background:#2E7D32; } .post { background:#1565C0; }
-  .note { background:#fff4d6; border-left:4px solid var(--gold); padding:10px 14px; margin:14px 0; font-size:14px; }
-  .muted { color:var(--muted); font-size:14px; }
-  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:14px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; }
-  .card h3 { margin-top:0; }
-  input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; font:inherit; margin:4px 0 12px; background:#fff; }
-  label { font-size:13px; font-weight:600; color:var(--green); }
-  button { background:var(--green); color:#fff; border:1px solid var(--green); padding:9px 16px; border-radius:4px; font:inherit; font-weight:600; cursor:pointer; }
-  button.secondary { background:#fff; color:var(--green); }
-  button.danger { background:#fff; color:#C62828; border-color:#C62828; padding:5px 10px; font-size:13px; }
-  button:disabled { opacity:.6; cursor:default; }
-  [hidden] { display:none !important; }
-  .keybox { font-family: Consolas, "Courier New", monospace; background:#1e2420; color:#e8efe9; padding:12px; border-radius:6px; word-break:break-all; }
-  footer { border-top:1px solid var(--line); padding:18px 32px; color:var(--muted); font-size:13px; text-align:center; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 15px; }
+  a { color: var(--green-2); }
+  h1, h2, h3 { color: var(--green); line-height: 1.25; }
+  h2 { font-size: 22px; margin: 0 0 6px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  code { font-family: Consolas, "SFMono-Regular", "Courier New", monospace; font-size: 13px; background: #e9eee9; padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--green); color: #fff; border-bottom: 3px solid var(--gold); display: flex; align-items: center; gap: 18px; padding: 12px 24px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+  .brand small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; background: rgba(255,255,255,.12); padding: 5px 12px; border-radius: 999px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #9aa; }
+  .dot.ok { background: #6fdc8c; } .dot.bad { background: #ff8a80; }
+  .base { font-family: Consolas, monospace; font-size: 13px; background: rgba(0,0,0,.2); padding: 5px 10px; border-radius: 4px; }
+
+  /* ---------- layout ---------- */
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  nav.side { position: sticky; top: 66px; align-self: start; height: calc(100vh - 66px); overflow-y: auto; padding: 22px 14px 40px 20px; border-right: 1px solid var(--line); background: var(--card); }
+  nav.side .group { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 18px 8px 6px; }
+  nav.side a { display: block; color: var(--ink); text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+  nav.side a:hover { background: #eef3ee; }
+  nav.side a.active { background: #e4eee6; color: var(--green); font-weight: 600; }
+  main { padding: 28px 36px 80px; min-width: 0; }
+  section.doc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 26px 30px; margin: 0 0 24px; scroll-margin-top: 90px; }
+  section.doc > p.lead { color: var(--muted); font-size: 16px; margin-top: 4px; }
+
+  /* ---------- components ---------- */
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--gold); }
+  .method { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; color: #fff; margin-right: 8px; vertical-align: 2px; }
+  .get { background: var(--ok); } .post { background: #1565C0; } .del { background: var(--bad); }
+  .endpoint { font-family: Consolas, monospace; font-size: 15px; color: var(--ink); }
+  .callout { border-left: 4px solid var(--gold); background: #fff8e1; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+  .callout.info { border-color: #1565C0; background: #eef5ff; }
+  .callout.warn { border-color: var(--bad); background: #fdecea; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+  .steps li { counter-increment: step; position: relative; padding: 10px 0 10px 46px; border-bottom: 1px dashed var(--line); }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 4px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; background: #fafbf9; }
+  td code { white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eef1ee; color: var(--muted); }
+  .tag.req { background: #fde7e7; color: var(--bad); }
+  .tag.opt { background: #eef1ee; color: var(--muted); }
+
+  /* code blocks */
+  .codewrap { position: relative; margin: 12px 0; }
+  pre { background: var(--code); color: #e8efe9; padding: 16px 18px; border-radius: 8px; overflow-x: auto; margin: 0; font-family: Consolas, "SFMono-Regular", monospace; font-size: 13px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.2); font-size: 12px; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+  .copy:hover { background: rgba(255,255,255,.25); }
+  .tabs { display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .tabs button { background: none; border: 0; padding: 8px 14px; cursor: pointer; font: inherit; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.on { color: var(--green); border-bottom-color: var(--gold); font-weight: 600; }
+  .tabpanel { display: none; } .tabpanel.on { display: block; }
+
+  /* cards and grids */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: #fbfcfa; }
+  .stat .v { font-size: 26px; font-weight: 700; color: var(--green); }
+  .stat .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .chart { display: flex; align-items: flex-end; gap: 3px; height: 150px; border-bottom: 1px solid var(--line); padding-top: 10px; margin: 10px 0 4px; }
+  .chart .bar { flex: 1; background: var(--green-2); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+  .chart .bar.zero { background: #d9e0da; }
+  .chart-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .sigil { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background: #e9efe9; color: var(--green); font-weight: 700; margin-right: 8px; font-size: 12px; }
+
+  /* forms */
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px; background: #fff; }
+  .card h3 { margin-top: 0; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--green); margin-top: 10px; }
+  input { width: 100%; padding: 9px 11px; border: 1px solid #c9d1ca; border-radius: 6px; font: inherit; margin-top: 4px; background: #fff; }
+  input:focus { outline: 2px solid #cfe3d3; border-color: var(--green-2); }
+  button.btn { background: var(--green); color: #fff; border: 1px solid var(--green); padding: 9px 16px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.btn:hover { background: var(--green-2); }
+  button.btn.ghost { background: #fff; color: var(--green); }
+  button.btn.ghost:hover { background: #f1f6f2; }
+  button.btn.danger { background: #fff; color: var(--bad); border-color: var(--bad); padding: 5px 11px; font-size: 13px; }
+  button.btn:disabled { opacity: .55; cursor: default; }
+  .inline { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .inline > div { flex: 1; min-width: 220px; }
+  .keybox { font-family: Consolas, monospace; background: var(--code); color: #e8efe9; padding: 12px 14px; border-radius: 6px; word-break: break-all; margin-top: 10px; }
+  .status-msg { min-height: 22px; font-size: 14px; margin-top: 12px; }
+  .status-msg.err { color: var(--bad); } .status-msg.ok { color: var(--ok); }
+  .table-wrap { overflow-x: auto; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .badge.active { background: #e3f4e6; color: var(--ok); }
+  .badge.revoked { background: #f3e5e5; color: var(--bad); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 22px; border-top: 1px solid var(--line); background: var(--card); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 20px 16px 60px; }
+    section.doc { padding: 20px 18px; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>KawaAI Developer Portal</h1>
-  <p>Coffee leaf disease analysis for partner platforms · API v1</p>
+<header class="topbar">
+  <div class="brand">KawaAI Developer Portal<small>Coffee leaf disease analysis · API v1</small></div>
+  <div class="spacer"></div>
+  <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Checking status…</span></div>
+  <div class="base" id="baseUrl"></div>
 </header>
 
-<nav>
+<div class="layout">
+<nav class="side" aria-label="Documentation">
+  <div class="group">Start here</div>
   <a href="#overview">Overview</a>
-  <a href="#access">Access</a>
-  <a href="#account">Account &amp; keys</a>
-  <a href="#quickstart">Quick start</a>
-  <a href="#endpoints">Endpoints</a>
-  <a href="#errors">Errors &amp; limits</a>
-  <a href="#learning">Feedback</a>
-  <a href="/docs">Interactive API docs</a>
+  <a href="#getting-started">Getting started</a>
+  <a href="#account">Account &amp; API keys</a>
+  <a href="#usage">Usage dashboard</a>
+  <div class="group">Core concepts</div>
+  <a href="#authentication">Authentication</a>
+  <a href="#results">Results &amp; confidence</a>
+  <a href="#diseases">Disease classes</a>
+  <a href="#idempotency">Requests, retries &amp; idempotency</a>
+  <div class="group">Endpoints</div>
+  <a href="#ep-analyze">POST analyse a leaf</a>
+  <a href="#ep-analysis">GET an analysis</a>
+  <a href="#ep-feedback">POST feedback</a>
+  <a href="#ep-diseases">GET diseases</a>
+  <a href="#ep-usage">GET usage</a>
+  <a href="#ep-health">GET health</a>
+  <div class="group">Reference</div>
+  <a href="#errors">Errors</a>
+  <a href="#limits">Limits &amp; quotas</a>
+  <a href="#learning">Feedback &amp; model updates</a>
+  <a href="#security">Security &amp; privacy</a>
+  <a href="#changelog">Changelog</a>
+  <a href="#support">Support</a>
 </nav>
 
 <main>
 
-<section id="overview">
-  <h2>Overview</h2>
-  <p>The KawaAI Partner API lets your platform send a photo of a coffee leaf and receive a disease classification,
-  a confidence score and a confidence band. Each analysis is recorded against your external farmer and plot
-  identifiers so you can link results to your own records.</p>
-  <div class="cards">
-    <div class="card">
-      <h3>Base URL</h3>
-      <p class="muted"><code>https://&lt;kawaai-api-host&gt;/v1</code><br>Replace the host with the address provided at onboarding.</p>
-    </div>
-    <div class="card">
-      <h3>Format</h3>
-      <p class="muted">JSON responses. Image upload as <code>multipart/form-data</code>. JPEG or PNG up to 5 MB.</p>
-    </div>
-    <div class="card">
-      <h3>Model</h3>
-      <p class="muted">Version is returned with every result and at <code>GET /v1/health</code>. Use <code>GET /v1/diseases</code> for the current class list.</p>
-    </div>
+<!-- ============================ OVERVIEW ============================ -->
+<section class="doc" id="overview">
+  <div class="eyebrow">Overview</div>
+  <h2>Coffee leaf disease analysis as an API</h2>
+  <p class="lead">Send a photo of a coffee leaf and get back a disease classification, a confidence score and a confidence band. Use the result in your farm records, advisory tools or dashboards.</p>
+
+  <div class="grid">
+    <div class="stat"><div class="v">5</div><div class="l">Classes</div></div>
+    <div class="stat"><div class="v">5 MB</div><div class="l">Max image size</div></div>
+    <div class="stat"><div class="v">JPEG · PNG</div><div class="l">Accepted formats</div></div>
+    <div class="stat"><div class="v">30 / hour</div><div class="l">Default limit per key</div></div>
   </div>
+
+  <h3>What you can build</h3>
+  <ul>
+    <li>Diagnose disease on a farmer's photo inside your own app, linked to your farm and plot IDs.</li>
+    <li>Keep a history of crop health observations per plot.</li>
+    <li>Send corrections from agronomists back to KawaAI to improve future models (with consent).</li>
+  </ul>
+
+  <div class="callout info"><strong>Who uses API keys?</strong> Keys are for <em>external systems</em> that integrate with KawaAI. The KawaAI mobile app runs its own model on the phone and does not call this API.</div>
+
+  <h3>Reference data</h3>
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Base URL</td><td><code class="base-url">__BASE__</code></td></tr>
+    <tr><td>Version</td><td><code>v1</code> (current API version <code>0.1.0</code>)</td></tr>
+    <tr><td>Content types</td><td>Requests: <code>multipart/form-data</code> (analysis) or <code>application/json</code>. Responses: <code>application/json</code>.</td></tr>
+    <tr><td>Transport</td><td>HTTPS in production. Plain HTTP is for local testing only.</td></tr>
+    <tr><td>Interactive reference</td><td><a href="/docs">/docs</a> (Swagger UI) and <a href="/openapi.json">/openapi.json</a></td></tr>
+  </table>
 </section>
 
-<section id="access">
-  <h2>Access and authentication</h2>
-  <p>Create an account in the Account &amp; keys section below to generate API keys. Issue a separate key for each system or person that calls the API, and revoke any key at any time.
-  Send your key with every request:</p>
-  <pre>Authorization: Bearer kwa_live_&lt;your key&gt;</pre>
-  <div class="note">Keep keys on your server. Never place them in browser or mobile client code. A key is shown once when issued;
-  if it is lost, ask KawaAI to revoke it and issue a new one.</div>
+<!-- ============================ GETTING STARTED ============================ -->
+<section class="doc" id="getting-started">
+  <div class="eyebrow">Getting started</div>
+  <h2>Make your first call in five minutes</h2>
+  <ol class="steps">
+    <li><strong>Create an account</strong> in <a href="#account">Account &amp; API keys</a> below. Use your organisation's name and a work email.</li>
+    <li><strong>Generate a key per system or person.</strong> Name it after what will use it, for example <em>Platform A production</em> or <em>Agronomist – Gulu</em>. Copy it immediately: it is shown only once.</li>
+    <li><strong>Store the key on your server</strong> as an environment variable, for example <code>KAWA_API_KEY</code>. Never put it in browser or mobile code.</li>
+    <li><strong>Check the service</strong> is up: <code>GET __BASE__/health</code> needs no key.</li>
+    <li><strong>Analyse a photo</strong> using the examples in <a href="#ep-analyze">POST analyse a leaf</a>.</li>
+  </ol>
+
+  <h3>Check the service</h3>
+  <div class="codewrap"><pre><span class="cmt"># No key needed</span>
+curl __BASE__/health</pre><button class="copy" type="button">Copy</button></div>
+  <div class="codewrap"><pre>{
+  "status": "ok",
+  "version": "0.1.0",
+  "model_version": "student_best-2026.12",
+  "model_loaded": false
+}</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted"><code>model_loaded</code> becomes <code>true</code> after the first analysis; the model loads on demand.</p>
 </section>
 
-<section id="account">
-  <h2>Account and API keys</h2>
-  <p class="muted">Sign in to create keys. Give each system or person its own key so you can see who is calling the API and revoke one without affecting the rest.</p>
+<!-- ============================ ACCOUNT ============================ -->
+<section class="doc" id="account">
+  <div class="eyebrow">Account</div>
+  <h2>Account &amp; API keys</h2>
+  <p class="lead">One account belongs to one organisation. Create as many named keys as you need, and revoke any of them without affecting the others.</p>
 
-  <div id="signedOut" class="cards">
+  <div id="signedOut" class="split">
     <div class="card">
-      <h3>Create account</h3>
+      <h3>Create an account</h3>
       <form id="signupForm">
         <label for="suName">Your name</label>
         <input id="suName" name="name" autocomplete="name" required maxlength="120">
@@ -105,9 +226,9 @@
         <input id="suOrg" name="organisation" autocomplete="organization" required maxlength="160">
         <label for="suEmail">Work email</label>
         <input id="suEmail" name="email" type="email" autocomplete="email" required maxlength="254">
-        <label for="suPass">Password (at least 10 characters)</label>
+        <label for="suPass">Password <span class="muted">(at least 10 characters)</span></label>
         <input id="suPass" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
-        <button type="submit">Create account</button>
+        <p style="margin-top:14px"><button class="btn" type="submit">Create account</button></p>
       </form>
     </div>
     <div class="card">
@@ -117,7 +238,7 @@
         <input id="liEmail" name="email" type="email" autocomplete="email" required maxlength="254">
         <label for="liPass">Password</label>
         <input id="liPass" name="password" type="password" autocomplete="current-password" required maxlength="128">
-        <button type="submit">Sign in</button>
+        <p style="margin-top:14px"><button class="btn" type="submit">Sign in</button></p>
       </form>
     </div>
   </div>
@@ -125,50 +246,232 @@
   <div id="signedIn" hidden>
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
       <div>
-        <strong id="whoOrg"></strong><br>
+        <strong id="whoOrg" style="font-size:16px"></strong><br>
         <span class="muted" id="whoUser"></span>
       </div>
-      <button type="button" class="secondary" id="logoutBtn">Sign out</button>
+      <button type="button" class="btn ghost" id="logoutBtn">Sign out</button>
     </div>
 
-    <h3>Create a key</h3>
-    <form id="keyForm" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
-      <div style="flex:1;min-width:240px;">
-        <label for="keyName">Name it after the system or person it is for</label>
-        <input id="keyName" name="name" required maxlength="80" placeholder="e.g. Platform A production, Agronomist - Gulu">
+    <h3>Generate a key</h3>
+    <form id="keyForm" class="inline">
+      <div>
+        <label for="keyName">Name (the system or person it is for)</label>
+        <input id="keyName" name="name" required maxlength="80" placeholder="e.g. Platform A production">
       </div>
-      <button type="submit">Generate key</button>
+      <button class="btn" type="submit">Generate key</button>
     </form>
 
-    <div id="newKey" class="note" hidden>
-      <strong>Copy this key now.</strong> It will not be shown again.
-      <div class="keybox" id="newKeyValue" style="margin-top:8px;"></div>
+    <div id="newKey" class="callout warn" hidden>
+      <strong>Copy this key now. It will not be shown again.</strong>
+      <div class="keybox" id="newKeyValue"></div>
+      <p class="muted" style="margin-bottom:0">Store it as an environment variable, for example <code>export KAWA_API_KEY=…</code>.</p>
     </div>
 
     <h3>Your keys</h3>
-    <table>
-      <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Status</th><th></th></tr></thead>
-      <tbody id="keyRows"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Key prefix</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead>
+        <tbody id="keyRows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Revoking a key stops every system that uses it immediately. Issue a new key first, switch the system over, then revoke the old one.</p>
   </div>
 
-  <p id="accountMsg" class="muted" role="status"></p>
+  <div class="status-msg" id="accountMsg" role="status"></div>
 </section>
 
-<section id="quickstart">
-  <h2>Quick start</h2>
-  <h3>1. Check the service</h3>
-  <pre>curl https://&lt;host&gt;/v1/health</pre>
-  <h3>2. Analyse a leaf photo</h3>
-  <pre>curl -X POST https://&lt;host&gt;/v1/disease/analyze \
-  -H "Authorization: Bearer $KAWA_KEY" \
+<!-- ============================ USAGE ============================ -->
+<section class="doc" id="usage">
+  <div class="eyebrow">Usage</div>
+  <h2>Usage dashboard</h2>
+  <p class="lead">Calls made with any of your organisation's keys over the selected period.</p>
+  <div id="usageSignedOut" class="callout info" hidden>Sign in above to see your usage.</div>
+  <div id="usageBody" hidden>
+    <div class="inline" style="margin-bottom:6px">
+      <div style="flex:0 0 auto;min-width:0">
+        <label for="usageDays">Period</label>
+        <select id="usageDays" style="padding:8px 10px;border:1px solid #c9d1ca;border-radius:6px;font:inherit">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="v" id="uTotal">–</div><div class="l">Total calls</div></div>
+      <div class="stat"><div class="v" id="uOk">–</div><div class="l">Successful</div></div>
+      <div class="stat"><div class="v" id="uFail">–</div><div class="l">Failed</div></div>
+    </div>
+    <h3>Calls per day</h3>
+    <div class="chart" id="usageChart" aria-label="Calls per day"></div>
+    <div class="chart-axis"><span id="axisStart"></span><span id="axisEnd"></span></div>
+    <h3>By endpoint</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Endpoint</th><th>Total</th><th>Successful</th><th>Failed</th></tr></thead>
+        <tbody id="usageRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ AUTHENTICATION ============================ -->
+<section class="doc" id="authentication">
+  <div class="eyebrow">Concepts</div>
+  <h2>Authentication</h2>
+  <p>Send your key in the <code>Authorization</code> header on every call except <code>GET /v1/health</code>.</p>
+  <div class="codewrap"><pre>Authorization: Bearer kwa_live_&lt;your key&gt;</pre><button class="copy" type="button">Copy</button></div>
+
+  <h3>Keys</h3>
+  <table>
+    <tr><th>Property</th><th>Detail</th></tr>
+    <tr><td>Format</td><td><code>kwa_live_</code> followed by a random string. Live keys only at this time.</td></tr>
+    <tr><td>Scope</td><td>A key acts for your organisation. It can analyse photos, read your own analyses, submit feedback and read your usage.</td></tr>
+    <tr><td>Storage</td><td>KawaAI stores only a hash of each key. We cannot show a lost key again; issue a new one.</td></tr>
+    <tr><td>Revocation</td><td>Immediate. A revoked key returns <code>401 invalid_api_key</code> on its next call.</td></tr>
+  </table>
+
+  <h3>Recommended practice</h3>
+  <ul>
+    <li><strong>One key per system or person.</strong> When a key leaks or a person leaves, revoke only that key.</li>
+    <li><strong>Rotate regularly.</strong> Create the new key, deploy it, confirm calls succeed, then revoke the old key.</li>
+    <li><strong>Server-side only.</strong> Call the API from your backend. Browsers and mobile apps should call your backend, which holds the key.</li>
+    <li><strong>Keep keys out of source control.</strong> Use environment variables or a secrets manager.</li>
+  </ul>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section class="doc" id="results">
+  <div class="eyebrow">Concepts</div>
+  <h2>Results &amp; confidence</h2>
+  <p>Every analysis returns the most likely condition, how confident the model is, and a band that tells you how much to rely on it.</p>
+
+  <table>
+    <tr><th>Band</th><th>Confidence</th><th>Meaning</th><th><code>recommendation_available</code></th></tr>
+    <tr><td><span class="badge active">HIGH</span></td><td>≥ 0.75</td><td>The model is confident. Suitable for automatic advisory, with the usual safeguards.</td><td><code>true</code></td></tr>
+    <tr><td><span class="badge" style="background:#fff3dc;color:#B26A00">MODERATE</span></td><td>0.60 – 0.74</td><td>Likely result. Confirm in the field before acting.</td><td><code>true</code></td></tr>
+    <tr><td><span class="badge revoked">INCONCLUSIVE</span></td><td>&lt; 0.60</td><td>Not reliable. Ask for a clearer photo or refer to an agronomist.</td><td><code>false</code></td></tr>
+  </table>
+
+  <div class="callout warn"><strong>Decision support, not diagnosis.</strong> Results are machine-generated. They do not replace advice from a qualified agronomist. Show the confidence band to users wherever you show a result.</div>
+
+  <h3>Reading <code>probabilities</code></h3>
+  <p>The <code>probabilities</code> object gives the model's score for each class. Scores add up to about 1.0. A close second place usually means the leaf shows symptoms of two conditions, or the photo is unclear.</p>
+</section>
+
+<!-- ============================ DISEASES ============================ -->
+<section class="doc" id="diseases">
+  <div class="eyebrow">Concepts</div>
+  <h2>Disease classes</h2>
+  <p>These are the conditions the current model can return. Use the <code>id</code> values in your code. Call <a href="#ep-diseases"><code>GET /v1/diseases</code></a> to check the list for the deployed model version.</p>
+  <table>
+    <tr><th>id</th><th>Condition</th><th>Notes</th></tr>
+    <tr><td><code>healthy</code></td><td>Healthy leaf</td><td>No disease detected.</td></tr>
+    <tr><td><code>coffee_leaf_rust</code></td><td>Coffee leaf rust</td><td>Orange-yellow powdery spots on the underside of leaves.</td></tr>
+    <tr><td><code>phoma</code></td><td>Phoma</td><td>Dark lesions that can spread along the leaf and stem.</td></tr>
+    <tr><td><code>cercospora</code></td><td>Cercospora leaf spot</td><td>Round brown spots with a lighter centre.</td></tr>
+    <tr><td><code>leaf_miner</code></td><td>Leaf miner</td><td>Winding tunnels or blotches made by larvae inside the leaf.</td></tr>
+  </table>
+  <p class="muted">Class names and order are fixed per model version. A new model version can add or change classes; the version is returned with every result as <code>model_version</code>.</p>
+</section>
+
+<!-- ============================ IDEMPOTENCY ============================ -->
+<section class="doc" id="idempotency">
+  <div class="eyebrow">Concepts</div>
+  <h2>Requests, retries &amp; idempotency</h2>
+  <p>Send a unique <code>request_id</code> (up to 64 characters) with every analysis. It is your idempotency key:</p>
+  <ul>
+    <li>Repeating a request with the same <code>request_id</code> returns the original result and does not count as a new analysis.</li>
+    <li>Use a <strong>new</strong> <code>request_id</code> for each new photo, for example a UUID or your own record ID.</li>
+    <li>It is safe to retry after a timeout or network error with the same <code>request_id</code>.</li>
+  </ul>
+  <p>Every response carries an <code>X-Request-ID</code> header. Log it on your side and quote it when you contact support.</p>
+  <div class="callout info">Use a timeout of 30 seconds or more for analysis requests, and retry with exponential back-off (for example 2s, 4s, 8s) on <code>429</code>, <code>503</code> and network errors.</div>
+</section>
+
+<!-- ============================ ENDPOINT: ANALYZE ============================ -->
+<section class="doc" id="ep-analyze">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method post">POST</span><span class="endpoint">/v1/disease/analyze</span></h2>
+  <p class="lead">Submit one leaf photo and get a disease result. Returns <code>201 Created</code> for a new analysis.</p>
+  <p><span class="tag">Auth: API key</span> <span class="tag">Content-Type: multipart/form-data</span> <span class="tag">Idempotent on <code>request_id</code></span></p>
+
+  <h3>Request fields</h3>
+  <table>
+    <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+    <tr><td><code>file</code></td><td>file</td><td><span class="tag req">required</span></td><td>JPEG or PNG, up to 5 MB. Photograph a single leaf, in daylight, filling most of the frame.</td></tr>
+    <tr><td><code>request_id</code></td><td>string</td><td><span class="tag req">required</span></td><td>Your unique reference, up to 64 characters. Used for idempotency.</td></tr>
+    <tr><td><code>crop</code></td><td>string</td><td><span class="tag opt">optional</span></td><td>Defaults to <code>coffee</code>. Only <code>coffee</code> is supported.</td></tr>
+    <tr><td><code>language</code></td><td>string</td><td><span class="tag opt">optional</span></td><td><code>en</code> English (default), <code>lg</code> Luganda, <code>nyn</code> Runyankole, <code>sw</code> Swahili.</td></tr>
+    <tr><td><code>external_farmer_id</code></td><td>string</td><td><span class="tag opt">optional</span></td><td>Your farmer reference, up to 64 characters. Stored with the analysis.</td></tr>
+    <tr><td><code>external_plot_id</code></td><td>string</td><td><span class="tag opt">optional</span></td><td>Your plot reference, up to 64 characters. Stored with the analysis.</td></tr>
+  </table>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="on" data-tab="curl" role="tab">curl</button>
+    <button type="button" data-tab="python" role="tab">Python</button>
+    <button type="button" data-tab="js" role="tab">JavaScript (Node 18+)</button>
+  </div>
+  <div class="tabpanel on" data-panel="curl">
+    <div class="codewrap"><pre>curl -X POST __BASE__/disease/analyze \
+  -H "Authorization: Bearer $KAWA_API_KEY" \
   -F "file=@leaf.jpg;type=image/jpeg" \
   -F "request_id=REQ-0001" \
   -F "external_farmer_id=F001" \
   -F "external_plot_id=P005" \
-  -F "language=en"</pre>
-  <h3>3. Example response</h3>
-  <pre>{
+  -F "language=en"</pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="tabpanel" data-panel="python">
+    <div class="codewrap"><pre>import os
+import requests
+
+BASE = "__BASE__"
+KEY = os.environ["KAWA_API_KEY"]
+
+with open("leaf.jpg", "rb") as photo:
+    response = requests.post(
+        f"{BASE}/disease/analyze",
+        headers={"Authorization": f"Bearer {KEY}"},
+        data={
+            "request_id": "REQ-0001",
+            "external_farmer_id": "F001",
+            "external_plot_id": "P005",
+            "language": "en",
+        },
+        files={"file": ("leaf.jpg", photo, "image/jpeg")},
+        timeout=30,
+    )
+response.raise_for_status()
+result = response.json()
+print(result["detected_condition"], result["confidence_band"], result["confidence"])</pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="tabpanel" data-panel="js">
+    <div class="codewrap"><pre>// Run on your server. Never ship the key to a browser.
+import { readFile } from "node:fs/promises";
+
+const BASE = "__BASE__";
+const KEY = process.env.KAWA_API_KEY;
+
+const form = new FormData();
+form.append("file", new Blob([await readFile("leaf.jpg")], { type: "image/jpeg" }), "leaf.jpg");
+form.append("request_id", "REQ-0001");
+form.append("external_farmer_id", "F001");
+form.append("external_plot_id", "P005");
+form.append("language", "en");
+
+const res = await fetch(`${BASE}/disease/analyze`, {
+  method: "POST",
+  headers: { Authorization: `Bearer ${KEY}` },
+  body: form,
+  signal: AbortSignal.timeout(30000),
+});
+const result = await res.json();
+if (!res.ok) throw new Error(result.error.message);
+console.log(result.detected_condition, result.confidence_band, result.confidence);</pre><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <h3>Response · <code>201 Created</code></h3>
+  <div class="codewrap"><pre>{
   "analysis_id": "KWA-1A2B3C4D",
   "request_id": "REQ-0001",
   "status": "completed",
@@ -177,143 +480,299 @@
   "confidence": 0.9412,
   "confidence_band": "HIGH",
   "recommendation_available": true,
-  "probabilities": {"healthy": 0.02, "coffee_leaf_rust": 0.9412, "phoma": 0.01, "cercospora": 0.02, "leaf_miner": 0.0},
+  "probabilities": {
+    "healthy": 0.0200,
+    "coffee_leaf_rust": 0.9412,
+    "phoma": 0.0100,
+    "cercospora": 0.0200,
+    "leaf_miner": 0.0088
+  },
   "model_version": "student_best-2026.12",
-  "timestamp": "2026-12-24T10:00:00Z"
-}</pre>
-  <p class="muted">Values are illustrative. Use <code>request_id</code> as an idempotency key: repeating a request with the
-  same id returns the original result instead of creating a new analysis.</p>
+  "timestamp": "2026-12-25T10:00:00Z"
+}</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">Values are illustrative. Probabilities are rounded to four decimal places.</p>
 </section>
 
-<section id="endpoints">
-  <h2>Endpoints</h2>
-  <table>
-    <tr><th>Method</th><th>Path</th><th>Purpose</th><th>Auth</th></tr>
-    <tr><td><span class="badge get">GET</span></td><td><code>/v1/health</code></td><td>Service status and model version</td><td>No</td></tr>
-    <tr><td><span class="badge get">GET</span></td><td><code>/v1/diseases</code></td><td>Classes the model can return</td><td>Yes</td></tr>
-    <tr><td><span class="badge post">POST</span></td><td><code>/v1/disease/analyze</code></td><td>Submit a leaf image for analysis</td><td>Yes</td></tr>
-    <tr><td><span class="badge get">GET</span></td><td><code>/v1/analysis/{analysis_id}</code></td><td>Retrieve one of your analyses</td><td>Yes</td></tr>
-    <tr><td><span class="badge post">POST</span></td><td><code>/v1/feedback</code></td><td>Report whether a result was correct</td><td>Yes</td></tr>
-    <tr><td><span class="badge get">GET</span></td><td><code>/v1/usage</code></td><td>Your call counts for the last 30 days</td><td>Yes</td></tr>
-  </table>
-
-  <h3>Analyse request fields</h3>
-  <table>
-    <tr><th>Field</th><th>Required</th><th>Notes</th></tr>
-    <tr><td><code>file</code></td><td>Yes</td><td>JPEG or PNG, max 5 MB. Photograph a single coffee leaf in good light.</td></tr>
-    <tr><td><code>request_id</code></td><td>Yes</td><td>Your unique reference, up to 64 characters. Reused ids return the original result.</td></tr>
-    <tr><td><code>crop</code></td><td>No</td><td>Defaults to <code>coffee</code>. Only coffee is supported.</td></tr>
-    <tr><td><code>language</code></td><td>No</td><td><code>en</code>, <code>lg</code> (Luganda), <code>nyn</code> (Runyankole), <code>sw</code> (Swahili). Defaults to <code>en</code>.</td></tr>
-    <tr><td><code>external_farmer_id</code></td><td>No</td><td>Your farmer reference, stored with the analysis.</td></tr>
-    <tr><td><code>external_plot_id</code></td><td>No</td><td>Your plot reference, stored with the analysis.</td></tr>
-  </table>
-
-  <h3>Interpreting results</h3>
-  <table>
-    <tr><th>confidence_band</th><th>Meaning</th><th>recommendation_available</th></tr>
-    <tr><td>HIGH (≥ 0.75)</td><td>The model is confident in the classification.</td><td>true</td></tr>
-    <tr><td>MODERATE (0.60 – 0.74)</td><td>Likely result. Confirm in the field before acting.</td><td>true</td></tr>
-    <tr><td>INCONCLUSIVE (&lt; 0.60)</td><td>Not reliable. Ask for a clearer photo or an agronomist review.</td><td>false</td></tr>
-  </table>
-  <p class="muted">AI output is decision-support information. It does not replace advice from a qualified agronomist.</p>
+<!-- ============================ ENDPOINT: ANALYSIS ============================ -->
+<section class="doc" id="ep-analysis">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method get">GET</span><span class="endpoint">/v1/analysis/{analysis_id}</span></h2>
+  <p class="lead">Retrieve an analysis your organisation created. Use it to refresh stored results or to confirm a result after a timeout.</p>
+  <p><span class="tag">Auth: API key</span></p>
+  <p>Returns the same fields as the analyse response. The <code>probabilities</code> object is returned only in the response to the original analysis request.</p>
+  <div class="codewrap"><pre>curl __BASE__/analysis/KWA-1A2B3C4D \
+  -H "Authorization: Bearer $KAWA_API_KEY"</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">Analyses belonging to another organisation return <code>404 not_found</code>.</p>
 </section>
 
-<section id="errors">
-  <h2>Errors and rate limits</h2>
-  <p>Every error uses the same envelope. Include <code>request_id</code> when reporting a problem to KawaAI.</p>
-  <pre>{ "error": { "code": "rate_limited", "message": "...", "request_id": "3f2a..." } }</pre>
+<!-- ============================ ENDPOINT: FEEDBACK ============================ -->
+<section class="doc" id="ep-feedback">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method post">POST</span><span class="endpoint">/v1/feedback</span></h2>
+  <p class="lead">Tell KawaAI whether a result was right. Feedback helps improve future models, but only with the farmer's consent.</p>
+  <p><span class="tag">Auth: API key</span> <span class="tag">Content-Type: application/json</span> <span class="tag">Returns 201</span></p>
+
+  <h3>Request body</h3>
   <table>
-    <tr><th>HTTP</th><th>Code</th><th>Meaning</th></tr>
-    <tr><td>401</td><td>unauthenticated, invalid_api_key</td><td>Missing or invalid key</td></tr>
-    <tr><td>403</td><td>client_suspended</td><td>Your account is suspended. Contact KawaAI.</td></tr>
-    <tr><td>404</td><td>not_found</td><td>No matching record for your account</td></tr>
-    <tr><td>413</td><td>image_too_large</td><td>Image is over 5 MB</td></tr>
-    <tr><td>415</td><td>unsupported_media_type</td><td>Use JPEG or PNG</td></tr>
-    <tr><td>422</td><td>invalid_request, invalid_image, unsupported_crop, unsupported_language</td><td>Check the request fields</td></tr>
-    <tr><td>429</td><td>rate_limited</td><td>Hourly analysis limit reached; retry later</td></tr>
-    <tr><td>503</td><td>model_unavailable</td><td>The model is not deployed yet; retry later</td></tr>
+    <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+    <tr><td><code>analysis_id</code></td><td>string</td><td><span class="tag req">required</span></td><td>The <code>analysis_id</code> from the analyse response.</td></tr>
+    <tr><td><code>reported_condition</code></td><td>string</td><td><span class="tag req">required</span></td><td>The correct class id from <a href="#diseases">Disease classes</a>, or <code>unsure</code>.</td></tr>
+    <tr><td><code>consent_training</code></td><td>boolean</td><td><span class="tag opt">optional</span></td><td>Default <code>false</code>. Set <code>true</code> only if the farmer agreed to their image being used to improve KawaAI.</td></tr>
   </table>
-  <p class="muted">Default limit: 30 analyses per API key per hour. Limits can be agreed per partner.</p>
+  <div class="codewrap"><pre>curl -X POST __BASE__/feedback \
+  -H "Authorization: Bearer $KAWA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"analysis_id": "KWA-1A2B3C4D", "reported_condition": "phoma", "consent_training": true}'</pre><button class="copy" type="button">Copy</button></div>
+  <div class="codewrap"><pre>{ "feedback_id": "4f0c2a7e-…", "status": "received" }</pre><button class="copy" type="button">Copy</button></div>
 </section>
 
-<section id="learning">
-  <h2>Feedback and model improvement</h2>
-  <p>After a farmer or agronomist sees a result, you can send <code>POST /v1/feedback</code> with the correct condition
-  (or <code>unsure</code>). Set <code>consent_training</code> to <code>true</code> only when the farmer has agreed to their
-  image being used to improve KawaAI.</p>
-  <pre>curl -X POST https://&lt;host&gt;/v1/feedback \
-  -H "Authorization: Bearer $KAWA_KEY" -H "Content-Type: application/json" \
-  -d '{"analysis_id": "KWA-1A2B3C4D", "reported_condition": "phoma", "consent_training": true}'</pre>
-  <p class="muted">Feedback is reviewed by KawaAI before it is used. Model updates are tested against a held-out set
-  and released only when they perform better. Your data is not used for training without the consent flag.</p>
+<!-- ============================ ENDPOINT: DISEASES ============================ -->
+<section class="doc" id="ep-diseases">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method get">GET</span><span class="endpoint">/v1/diseases</span></h2>
+  <p class="lead">List the classes the deployed model can return, with the model version.</p>
+  <p><span class="tag">Auth: API key</span></p>
+  <div class="codewrap"><pre>curl __BASE__/diseases -H "Authorization: Bearer $KAWA_API_KEY"</pre><button class="copy" type="button">Copy</button></div>
+  <div class="codewrap"><pre>{
+  "model_version": "student_best-2026.12",
+  "classes": [
+    { "id": "healthy", "training_name": "Healthy" },
+    { "id": "coffee_leaf_rust", "training_name": "Coffee_Leaf_Rust" },
+    { "id": "phoma", "training_name": "Phoma" },
+    { "id": "cercospora", "training_name": "Cercospora" },
+    { "id": "leaf_miner", "training_name": "Leaf_Miner" }
+  ]
+}</pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<!-- ============================ ENDPOINT: USAGE ============================ -->
+<section class="doc" id="ep-usage">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method get">GET</span><span class="endpoint">/v1/usage</span></h2>
+  <p class="lead">Your organisation's call counts for the last 30 days, grouped by endpoint and status. Use it to reconcile usage against your own records.</p>
+  <p><span class="tag">Auth: API key</span></p>
+  <div class="codewrap"><pre>curl __BASE__/usage -H "Authorization: Bearer $KAWA_API_KEY"</pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">The <a href="#usage">Usage dashboard</a> above shows the same data for the portal account, with daily detail.</p>
+</section>
+
+<!-- ============================ ENDPOINT: HEALTH ============================ -->
+<section class="doc" id="ep-health">
+  <div class="eyebrow">Endpoint</div>
+  <h2><span class="method get">GET</span><span class="endpoint">/v1/health</span></h2>
+  <p class="lead">Service status, API version and model version. No key needed. Use it for uptime checks.</p>
+  <div class="codewrap"><pre>curl __BASE__/health</pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<!-- ============================ ERRORS ============================ -->
+<section class="doc" id="errors">
+  <div class="eyebrow">Reference</div>
+  <h2>Errors</h2>
+  <p>Every error has the same shape. Quote <code>request_id</code> when you contact support.</p>
+  <div class="codewrap"><pre>{
+  "error": {
+    "code": "rate_limited",
+    "message": "Limit of 30 analyses per hour reached.",
+    "request_id": "3f2a9c1e8d7b4a60a1f2c3d4e5f60718"
+  }
+}</pre><button class="copy" type="button">Copy</button></div>
+
+  <table>
+    <tr><th>HTTP</th><th>Code</th><th>Meaning and what to do</th></tr>
+    <tr><td>400 / 422</td><td><code>invalid_request</code></td><td>A field is missing or malformed. The message names the field.</td></tr>
+    <tr><td>422</td><td><code>invalid_image</code></td><td>The file could not be read as an image. Send a valid JPEG or PNG.</td></tr>
+    <tr><td>422</td><td><code>unsupported_crop</code>, <code>unsupported_language</code></td><td>Use <code>coffee</code> for <code>crop</code>, and one of the four language codes.</td></tr>
+    <tr><td>401</td><td><code>unauthenticated</code></td><td>The <code>Authorization</code> header is missing.</td></tr>
+    <tr><td>401</td><td><code>invalid_api_key</code></td><td>The key is wrong or revoked. Check the key, or issue a new one.</td></tr>
+    <tr><td>403</td><td><code>client_suspended</code></td><td>The organisation is suspended. Contact KawaAI support.</td></tr>
+    <tr><td>404</td><td><code>not_found</code></td><td>No matching record for your organisation.</td></tr>
+    <tr><td>413</td><td><code>image_too_large</code></td><td>The image is over 5 MB. Resize or compress it.</td></tr>
+    <tr><td>415</td><td><code>unsupported_media_type</code></td><td>Send JPEG or PNG only.</td></tr>
+    <tr><td>429</td><td><code>rate_limited</code></td><td>Hourly limit reached. Wait, then retry with back-off.</td></tr>
+    <tr><td>503</td><td><code>model_unavailable</code></td><td>The model is temporarily unavailable. Retry with back-off.</td></tr>
+    <tr><td>500</td><td><code>internal_error</code></td><td>Unexpected failure on KawaAI's side. Retry once, then report the <code>request_id</code>.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ LIMITS ============================ -->
+<section class="doc" id="limits">
+  <div class="eyebrow">Reference</div>
+  <h2>Limits &amp; quotas</h2>
+  <table>
+    <tr><th>Limit</th><th>Default</th><th>Notes</th></tr>
+    <tr><td>Analyses per API key per hour</td><td>30</td><td>Counted on successful analyses. Can be agreed per partner.</td></tr>
+    <tr><td>Image size</td><td>5 MB</td><td>JPEG or PNG.</td></tr>
+    <tr><td>Active keys per organisation</td><td>20</td><td>Revoke unused keys to make room.</td></tr>
+    <tr><td>Sign-in and sign-up attempts</td><td>10 per 15 minutes</td><td>Per client IP and email address.</td></tr>
+    <tr><td>Portal session</td><td>12 hours</td><td>Sign in again when it expires.</td></tr>
+  </table>
+  <p class="muted">Need more capacity for production? Tell your KawaAI account manager what volume you expect.</p>
+</section>
+
+<!-- ============================ LEARNING ============================ -->
+<section class="doc" id="learning">
+  <div class="eyebrow">Reference</div>
+  <h2>Feedback &amp; model updates</h2>
+  <p>The model improves over time from verified data. The loop works like this:</p>
+  <ol class="steps">
+    <li>Your app shows a result and the farmer or agronomist confirms or corrects it, via <code>POST /v1/feedback</code>.</li>
+    <li>Only feedback with <code>consent_training: true</code> can be used for training.</li>
+    <li>KawaAI reviews each label before it is used.</li>
+    <li>A new model version is released only if it performs better on a held-out test set. You will see the new <code>model_version</code> in responses and in the changelog.</li>
+  </ol>
+  <div class="callout info">Models are not retrained on data you send without consent. Changes that affect results are announced in the <a href="#changelog">changelog</a> before they go live.</div>
+</section>
+
+<!-- ============================ SECURITY ============================ -->
+<section class="doc" id="security">
+  <div class="eyebrow">Reference</div>
+  <h2>Security &amp; privacy</h2>
+  <ul>
+    <li>All production traffic must use HTTPS.</li>
+    <li>KawaAI stores hashes of API keys and passwords, not the secrets themselves.</li>
+    <li>Analysis records hold the result and your references (farmer and plot IDs). Photos are not kept on the analysis record.</li>
+    <li>Access is restricted to your organisation's own records.</li>
+    <li>Send only the data you need. Do not put names, phone numbers or national IDs in <code>external_farmer_id</code>; use your internal reference.</li>
+    <li>Report a suspected key leak immediately: revoke the key here, then issue a new one.</li>
+  </ul>
+  <p class="muted">Data protection: your use of farmer data must comply with Uganda's Data Protection and Privacy Act, 2019. Get farmer consent before sending images for training.</p>
+</section>
+
+<!-- ============================ CHANGELOG ============================ -->
+<section class="doc" id="changelog">
+  <div class="eyebrow">Reference</div>
+  <h2>Changelog</h2>
+  <table>
+    <tr><th>Date</th><th>Version</th><th>Changes</th></tr>
+    <tr><td>2026-12-25</td><td>0.1.0</td><td>Developer portal with accounts, named API keys, usage dashboard and full reference. Endpoints: analyse, analysis, feedback, diseases, usage, health.</td></tr>
+  </table>
+  <p class="muted">Breaking changes will move to a new version path (for example <code>/v2</code>) and will be announced in advance.</p>
+</section>
+
+<!-- ============================ SUPPORT ============================ -->
+<section class="doc" id="support">
+  <div class="eyebrow">Help</div>
+  <h2>Support</h2>
+  <p>For integration questions, key issues or outages, contact your KawaAI account manager. When you write, include:</p>
+  <ul>
+    <li>The endpoint and the time of the call (UTC).</li>
+    <li>The <code>request_id</code> from the error or the <code>X-Request-ID</code> response header.</li>
+    <li>The key <em>name</em> (never the key itself).</li>
+  </ul>
+  <p>Live service status is shown at the top of this page.</p>
 </section>
 
 </main>
+</div>
 
-<footer>
-  KawaAI · Machine-generated agricultural decision support · <a href="/docs">Interactive API reference</a> ·
-  <a href="/openapi.json">OpenAPI specification</a>
-</footer>
+<footer>KawaAI · Machine-generated agricultural decision support · <a href="/docs">Interactive API reference</a> · <a href="/openapi.json">OpenAPI specification</a></footer>
 
 <script>
 (function () {
+  const BASE = window.location.origin + "/v1";
   const $ = (id) => document.getElementById(id);
 
-  function say(text, isError) {
-    $('accountMsg').textContent = text || '';
-    $('accountMsg').style.color = isError ? '#C62828' : '';
-  }
+  /* ---------- base URL everywhere in the docs ---------- */
+  document.querySelectorAll("pre, code, td, .base").forEach(function (el) {
+    el.childNodes.forEach(function (node) {
+      if (node.nodeType === 3 && node.nodeValue.indexOf("__BASE__") !== -1) {
+        node.nodeValue = node.nodeValue.split("__BASE__").join(BASE);
+      }
+    });
+  });
+  $("baseUrl").textContent = BASE;
 
+  /* ---------- live status ---------- */
+  fetch("/v1/health").then(function (r) { return r.json(); }).then(function (h) {
+    $("statusDot").classList.add("ok");
+    $("statusText").textContent = "Operational · model " + h.model_version;
+  }).catch(function () {
+    $("statusDot").classList.add("bad");
+    $("statusText").textContent = "Status unavailable";
+  });
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll(".codewrap").forEach(function (wrap) {
+    const btn = wrap.querySelector(".copy");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      const text = wrap.querySelector("pre").textContent;
+      const done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+    });
+  });
+
+  /* ---------- language tabs ---------- */
+  document.querySelectorAll(".tabs button").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      const group = tab.parentElement.parentElement;
+      group.querySelectorAll(".tabs button").forEach(function (b) { b.classList.toggle("on", b === tab); });
+      group.querySelectorAll(".tabpanel").forEach(function (p) { p.classList.toggle("on", p.dataset.panel === tab.dataset.tab); });
+    });
+  });
+
+  /* ---------- side navigation highlight ---------- */
+  const links = document.querySelectorAll("nav.side a");
+  const sections = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute("href")); });
+  function highlight() {
+    let current = 0;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < 140) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === current); });
+  }
+  window.addEventListener("scroll", highlight, { passive: true });
+  highlight();
+
+  /* ---------- api helper for the portal session ---------- */
   async function call(path, options) {
-    const opts = Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, options || {});
-    const res = await fetch(path, opts);
+    const opts = Object.assign({ credentials: "same-origin", headers: { "Content-Type": "application/json" } }, options || {});
+    const res = await fetch(BASE + path, opts);
     const body = await res.json().catch(function () { return {}; });
-    if (!res.ok) {
-      throw new Error((body.error && body.error.message) || ('Request failed (' + res.status + ')'));
-    }
+    if (!res.ok) throw new Error((body.error && body.error.message) || ("Request failed (" + res.status + ")"));
     return body;
   }
-
-  function cell(text) {
-    const td = document.createElement('td');
-    td.textContent = text;
-    return td;
+  function say(text, isError) {
+    const el = $("accountMsg");
+    el.textContent = text || "";
+    el.className = "status-msg " + (isError ? "err" : "ok");
   }
+  function cell(text) { const td = document.createElement("td"); td.textContent = text; return td; }
+  function fmtDate(value) { return value ? new Date(value).toLocaleString() : "—"; }
 
+  /* ---------- keys ---------- */
   async function loadKeys() {
-    const data = await call('/v1/portal/keys');
-    const tbody = $('keyRows');
-    tbody.textContent = '';
+    const data = await call("/portal/keys");
+    const tbody = $("keyRows");
+    tbody.textContent = "";
     if (!data.keys.length) {
-      const tr = document.createElement('tr');
-      const td = cell('No keys yet. Generate one above.');
-      td.colSpan = 5;
-      tr.appendChild(td);
-      tbody.appendChild(tr);
+      const tr = document.createElement("tr");
+      const td = cell("No keys yet. Generate one above.");
+      td.colSpan = 6; td.className = "muted";
+      tr.appendChild(td); tbody.appendChild(tr);
       return;
     }
     data.keys.forEach(function (k) {
-      const tr = document.createElement('tr');
+      const tr = document.createElement("tr");
       tr.appendChild(cell(k.name));
-      tr.appendChild(cell(k.prefix + '…'));
-      tr.appendChild(cell(new Date(k.created_at).toLocaleDateString()));
-      tr.appendChild(cell(k.status));
-      const action = document.createElement('td');
-      if (k.status === 'active') {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'danger';
-        btn.textContent = 'Revoke';
-        btn.addEventListener('click', async function () {
+      tr.appendChild(cell(k.prefix + "…"));
+      tr.appendChild(cell(fmtDate(k.created_at)));
+      tr.appendChild(cell(fmtDate(k.last_used_at)));
+      const st = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + k.status;
+      badge.textContent = k.status === "active" ? "Active" : "Revoked";
+      st.appendChild(badge);
+      tr.appendChild(st);
+      const action = document.createElement("td");
+      if (k.status === "active") {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "btn danger"; btn.textContent = "Revoke";
+        btn.addEventListener("click", async function () {
+          if (!window.confirm('Revoke "' + k.name + '"? Any system using this key will stop working.')) return;
           btn.disabled = true;
           try {
-            await call('/v1/portal/keys/' + encodeURIComponent(k.id) + '/revoke', { method: 'POST' });
-            say('Key "' + k.name + '" revoked. Systems using it will stop working.');
+            await call("/portal/keys/" + encodeURIComponent(k.id) + "/revoke", { method: "POST" });
+            say('Key "' + k.name + '" revoked.');
             await loadKeys();
-          } catch (err) {
-            say(err.message, true);
-            btn.disabled = false;
-          }
+          } catch (err) { say(err.message, true); btn.disabled = false; }
         });
         action.appendChild(btn);
       }
@@ -322,79 +781,106 @@
     });
   }
 
+  /* ---------- usage ---------- */
+  async function loadUsage() {
+    const days = $("usageDays").value;
+    const u = await call("/portal/usage?days=" + days);
+    $("uTotal").textContent = u.total_calls;
+    $("uOk").textContent = u.successful;
+    $("uFail").textContent = u.failed;
+    const max = Math.max.apply(null, u.daily.map(function (d) { return d.calls; }).concat([1]));
+    const chart = $("usageChart");
+    chart.textContent = "";
+    u.daily.forEach(function (d) {
+      const bar = document.createElement("div");
+      bar.className = "bar" + (d.calls === 0 ? " zero" : "");
+      bar.style.height = (d.calls === 0 ? 2 : Math.max(6, Math.round((d.calls / max) * 140))) + "px";
+      bar.title = d.date + ": " + d.calls + " call" + (d.calls === 1 ? "" : "s");
+      chart.appendChild(bar);
+    });
+    $("axisStart").textContent = u.daily[0].date;
+    $("axisEnd").textContent = u.daily[u.daily.length - 1].date;
+    const tbody = $("usageRows");
+    tbody.textContent = "";
+    if (!u.by_endpoint.length) {
+      const tr = document.createElement("tr");
+      const td = cell("No calls in this period yet.");
+      td.colSpan = 4; td.className = "muted";
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
+    u.by_endpoint.forEach(function (e) {
+      const tr = document.createElement("tr");
+      tr.appendChild(cell(e.endpoint));
+      tr.appendChild(cell(String(e.total)));
+      tr.appendChild(cell(String(e.successful)));
+      tr.appendChild(cell(String(e.failed)));
+      tbody.appendChild(tr);
+    });
+  }
+
   async function showSignedIn(signedIn) {
-    $('signedOut').hidden = signedIn;
-    $('signedIn').hidden = !signedIn;
-    if (signedIn) await loadKeys();
+    $("signedOut").hidden = signedIn;
+    $("signedIn").hidden = !signedIn;
+    $("usageSignedOut").hidden = signedIn;
+    $("usageBody").hidden = !signedIn;
+    if (signedIn) { await loadKeys(); await loadUsage(); }
   }
 
   async function refresh() {
     try {
-      const me = await call('/v1/portal/me');
-      $('whoOrg').textContent = me.organisation;
-      $('whoUser').textContent = me.name + ' · ' + me.email;
+      const me = await call("/portal/me");
+      $("whoOrg").textContent = me.organisation;
+      $("whoUser").textContent = me.name + " · " + me.email;
       await showSignedIn(true);
     } catch (err) {
       await showSignedIn(false);
     }
   }
 
-  $('signupForm').addEventListener('submit', async function (e) {
+  $("usageDays").addEventListener("change", function () { loadUsage().catch(function (e) { say(e.message, true); }); });
+
+  $("signupForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     const f = e.target;
     try {
-      await call('/v1/portal/signup', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: f.name.value, organisation: f.organisation.value,
-          email: f.email.value, password: f.password.value,
-        }),
-      });
-      f.password.value = '';
-      say('Account created. Generate a key for each system or person that will call the API.');
+      await call("/portal/signup", { method: "POST", body: JSON.stringify({
+        name: f.name.value, organisation: f.organisation.value, email: f.email.value, password: f.password.value }) });
+      f.password.value = "";
+      say("Account created. Generate a key for each system or person that will call the API.");
       await refresh();
-    } catch (err) {
-      say(err.message, true);
-    }
+    } catch (err) { say(err.message, true); }
   });
 
-  $('loginForm').addEventListener('submit', async function (e) {
+  $("loginForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     const f = e.target;
     try {
-      await call('/v1/portal/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: f.email.value, password: f.password.value }),
-      });
-      f.password.value = '';
-      say('Signed in.');
+      await call("/portal/login", { method: "POST", body: JSON.stringify({ email: f.email.value, password: f.password.value }) });
+      f.password.value = "";
+      say("Signed in.");
       await refresh();
-    } catch (err) {
-      say(err.message, true);
-    }
+    } catch (err) { say(err.message, true); }
   });
 
-  $('logoutBtn').addEventListener('click', async function () {
-    try { await call('/v1/portal/logout', { method: 'POST' }); } catch (err) { /* ignore */ }
-    $('newKey').hidden = true;
-    say('Signed out.');
+  $("logoutBtn").addEventListener("click", async function () {
+    try { await call("/portal/logout", { method: "POST" }); } catch (err) { /* ignore */ }
+    $("newKey").hidden = true;
+    say("Signed out.");
     await refresh();
   });
 
-  $('keyForm').addEventListener('submit', async function (e) {
+  $("keyForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    const name = $('keyName').value.trim();
+    const name = $("keyName").value.trim();
     if (!name) return;
     try {
-      const created = await call('/v1/portal/keys', { method: 'POST', body: JSON.stringify({ name: name }) });
-      $('newKeyValue').textContent = created.api_key;
-      $('newKey').hidden = false;
-      $('keyName').value = '';
-      say('Key "' + created.name + '" generated.');
+      const created = await call("/portal/keys", { method: "POST", body: JSON.stringify({ name: name }) });
+      $("newKeyValue").textContent = created.api_key;
+      $("newKey").hidden = false;
+      $("keyName").value = "";
+      say('Key "' + created.name + '" generated. Copy it now.');
       await loadKeys();
-    } catch (err) {
-      say(err.message, true);
-    }
+    } catch (err) { say(err.message, true); }
   });
 
   refresh();

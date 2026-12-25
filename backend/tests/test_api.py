@@ -464,3 +464,32 @@ def test_cors_only_for_configured_origins(settings):
             headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
         )
         assert "access-control-allow-origin" not in other.headers
+
+
+def test_portal_usage_counts_calls_made_with_keys(api):
+    signup(api, email="usage@partner.test")
+    key = create_key(api, "Usage system").json()["api_key"]
+    analyze(api, key, request_id="PU-1")
+    analyze(api, key, request_id="PU-2")
+    body = api.get("/v1/portal/usage").json()
+    assert body["window_days"] == 30
+    assert body["total_calls"] == 2
+    assert body["successful"] == 2
+    assert body["failed"] == 0
+    assert body["by_endpoint"][0]["endpoint"] == "disease/analyze"
+    assert len(body["daily"]) == 30
+    assert body["daily"][-1]["calls"] == 2
+
+
+def test_last_used_is_recorded_when_a_key_is_used(api):
+    signup(api, email="lastused@partner.test")
+    issued = create_key(api, "Tracked system").json()
+    assert api.get("/v1/portal/keys").json()["keys"][0]["last_used_at"] is None
+    api.get("/v1/diseases", headers=auth(issued["api_key"]))
+    assert api.get("/v1/portal/keys").json()["keys"][0]["last_used_at"] is not None
+
+
+def test_portal_page_is_not_cached(api):
+    r = api.get("/portal")
+    assert r.headers["cache-control"] == "no-cache"
+    assert "Developer Portal" in r.text and "__BASE__" in r.text

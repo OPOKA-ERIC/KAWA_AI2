@@ -188,6 +188,8 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
         client = session.get(ApiClient, key.client_id)
         if client is None or client.status != "active":
             raise ApiError(403, "client_suspended", "This API client is suspended.")
+        key.last_used_at = datetime.now(timezone.utc)
+        session.commit()
         return client
 
     def get_classifier() -> Classifier:
@@ -236,7 +238,7 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
 
     @app.get("/portal", include_in_schema=False)
     def developer_portal():
-        return FileResponse(STATIC_DIR / "portal.html")
+        return FileResponse(STATIC_DIR / "portal.html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/v1/health", tags=["system"])
     def health():
@@ -508,6 +510,48 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
         view["api_key"] = plaintext
         view["note"] = "This key is shown once. Copy it now and store it securely."
         return view
+
+    @app.get("/v1/portal/usage", tags=["portal"])
+    def portal_usage(
+        days: int = 30,
+        user: DeveloperUser = Depends(get_developer),
+        session: Session = Depends(get_session),
+    ):
+        days = max(1, min(days, 90))
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        events = session.execute(
+            select(UsageEvent.endpoint, UsageEvent.status_code, UsageEvent.created_at).where(
+                UsageEvent.client_id == user.client_id, UsageEvent.created_at >= since
+            )
+        ).all()
+        by_endpoint: dict[str, dict[str, int]] = {}
+        daily: dict[str, int] = {}
+        ok = failed = 0
+        for endpoint, status, created in events:
+            bucket = by_endpoint.setdefault(endpoint, {"total": 0, "successful": 0, "failed": 0})
+            bucket["total"] += 1
+            if 200 <= status < 300:
+                bucket["successful"] += 1
+                ok += 1
+            else:
+                bucket["failed"] += 1
+                failed += 1
+            day = _as_utc(created).date().isoformat()
+            daily[day] = daily.get(day, 0) + 1
+        # Fill empty days so the chart has a bar for every day in the window.
+        today = datetime.now(timezone.utc).date()
+        series = []
+        for offset in range(days - 1, -1, -1):
+            d = (today - timedelta(days=offset)).isoformat()
+            series.append({"date": d, "calls": daily.get(d, 0)})
+        return {
+            "window_days": days,
+            "total_calls": ok + failed,
+            "successful": ok,
+            "failed": failed,
+            "by_endpoint": [{"endpoint": e, **v} for e, v in sorted(by_endpoint.items())],
+            "daily": series,
+        }
 
     @app.post("/v1/portal/keys/{key_id}/revoke", tags=["portal"])
     def revoke_key(
