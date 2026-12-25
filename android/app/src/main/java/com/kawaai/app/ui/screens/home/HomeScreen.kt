@@ -160,11 +160,11 @@ fun HomeScreen(
             item {
                 val diag = farmContext.latestDiagnosis
                 if (diag == null) {
+                    // The hero Scan button above is the single call to action, so the empty
+                    // state only explains what will appear here.
                     EmptyState(
                         title = stringResource(R.string.home_no_diagnosis_title),
                         subtitle = stringResource(R.string.home_no_diagnosis_subtitle),
-                        actionLabel = stringResource(R.string.home_scan_leaf),
-                        onAction = onScan,
                     )
                 } else {
                     KawaCard(Modifier.fillMaxWidth().clickable { onViewDiagnosis(diag.id) }) {
@@ -298,19 +298,18 @@ fun HomeScreen(
                             }
                             Spacer(Modifier.width(4.dp))
                             Column(Modifier.weight(1f)) {
+                                PriorityTag(task.priority)
+                                Spacer(Modifier.height(4.dp))
                                 Text(
                                     title,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (checked) TextSecondary else TextPrimary,
                                 )
-                                Text(reason, fontSize = 13.sp, color = TextSecondary)
+                                Text(reason, fontSize = 14.sp, color = TextSecondary)
                             }
                             Spacer(Modifier.width(6.dp))
-                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                PriorityTag(task.priority)
-                                ListenButton("$title. $reason")
-                            }
+                            ListenButton("$title. $reason")
                         }
                     }
                 }

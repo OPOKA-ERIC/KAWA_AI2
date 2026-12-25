@@ -71,6 +71,11 @@ fun DiagnosisResultScreen(
         else -> TreatmentType.CULTURAL
     }
     val visibleTreatments = treatments.filter { it.type == type }
+    val bandTint = when (scan.confidenceBand) {
+        ConfidenceBand.HIGH -> KawaGreen
+        ConfidenceBand.MODERATE -> AdvisorMed
+        ConfidenceBand.INCONCLUSIVE -> SeverityRed
+    }
 
     Scaffold(
         containerColor = ScreenBg,
@@ -141,8 +146,26 @@ fun DiagnosisResultScreen(
                     Text(
                         stringResource(R.string.label_confidence_band, "${(scan.confidence * 100).toInt()}%"),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = KawaGreen,
+                        color = bandTint,
                     )
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { scan.confidence.toFloat().coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                        color = bandTint,
+                        trackColor = MintSurface,
+                    )
+                    if (scan.confidenceBand == ConfidenceBand.INCONCLUSIVE) {
+                        Spacer(Modifier.height(10.dp))
+                        Surface(shape = RoundedCornerShape(10.dp), color = WarnBannerBg) {
+                            Text(
+                                stringResource(R.string.diagnosis_inconclusive_hint),
+                                modifier = Modifier.padding(12.dp),
+                                fontSize = 14.sp,
+                                color = TextPrimary,
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         scan.explanation,

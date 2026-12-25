@@ -148,6 +148,7 @@
     <string name="label_loading">Loading…</string>
     <string name="label_not_available">Not available</string>
     <string name="label_confidence_band">%1$s confidence</string>
+    <string name="diagnosis_inconclusive_hint">We could not be sure about this leaf. Take a clearer photo in daylight, with the whole leaf in frame, or ask an agronomist to check it.</string>
     <string name="band_high">High</string>
     <string name="band_moderate">Moderate</string>
     <string name="band_inconclusive">Inconclusive</string>

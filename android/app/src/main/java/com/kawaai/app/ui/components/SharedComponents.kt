@@ -158,7 +158,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Icons.Outlined.Yard, contentDescription = null, tint = MintBorder, modifier = Modifier.size(64.dp))
+        Icon(Icons.Outlined.Yard, contentDescription = null, tint = KawaGreen.copy(alpha = 0.75f), modifier = Modifier.size(64.dp))
         Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = TextPrimary)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
         if (actionLabel != null && onAction != null) {
