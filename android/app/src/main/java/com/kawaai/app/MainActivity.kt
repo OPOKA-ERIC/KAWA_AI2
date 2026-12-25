@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -44,43 +45,48 @@ class MainActivity : AppCompatActivity() {
             val state by viewModel.state.collectAsState()
             val darkTheme = state.farm.darkMode
 
-            KawaAITheme(darkTheme = darkTheme) {
-                LaunchedEffect(darkTheme) {
-                    WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightStatusBars = !darkTheme
-                        isAppearanceLightNavigationBars = !darkTheme
+            // Language is applied by providing a localized context to Compose rather than by
+            // recreating the activity, so changing language updates the screen in place.
+            val baseContext = LocalContext.current
+            val localizedContext = remember(baseContext, state.language) {
+                AppLocale.localizedContext(baseContext, state.language)
+            }
+
+            CompositionLocalProvider(LocalContext provides localizedContext) {
+                KawaAITheme(darkTheme = darkTheme) {
+                    LaunchedEffect(darkTheme) {
+                        WindowCompat.getInsetsController(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = !darkTheme
+                            isAppearanceLightNavigationBars = !darkTheme
+                        }
                     }
-                }
 
-                val lifecycleOwner = LocalLifecycleOwner.current
-                DisposableEffect(lifecycleOwner) {
-                    val observer = LifecycleEventObserver { _, event ->
-                        if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshWeather()
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    DisposableEffect(lifecycleOwner) {
+                        val observer = LifecycleEventObserver { _, event ->
+                            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshWeather()
+                        }
+                        lifecycleOwner.lifecycle.addObserver(observer)
+                        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                     }
-                    lifecycleOwner.lifecycle.addObserver(observer)
-                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-                }
 
-                LaunchedEffect(state.ready, state.language) {
-                    if (state.ready) AppLocale.apply(state.language)
-                }
+                    val farmState = remember { FarmContextState() }
+                    LaunchedEffect(state.farm) {
+                        farmState.context = state.farm
+                    }
 
-                val farmState = remember { FarmContextState() }
-                LaunchedEffect(state.farm) {
-                    farmState.context = state.farm
-                }
-
-                Surface(modifier = Modifier.fillMaxSize(), color = ScreenBg) {
-                    CompositionLocalProvider(LocalFarmContext provides farmState) {
-                        if (state.ready) {
-                            val navController = rememberNavController()
-                            KawaNavGraph(
-                                navController = navController,
-                                viewModel = viewModel,
-                                state = state,
-                            )
-                        } else {
-                            LoadingScreen()
+                    Surface(modifier = Modifier.fillMaxSize(), color = ScreenBg) {
+                        CompositionLocalProvider(LocalFarmContext provides farmState) {
+                            if (state.ready) {
+                                val navController = rememberNavController()
+                                KawaNavGraph(
+                                    navController = navController,
+                                    viewModel = viewModel,
+                                    state = state,
+                                )
+                            } else {
+                                LoadingScreen()
+                            }
                         }
                     }
                 }
