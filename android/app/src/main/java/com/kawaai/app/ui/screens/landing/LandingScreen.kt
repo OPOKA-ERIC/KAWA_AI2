@@ -138,6 +138,42 @@ fun LandingScreen(
                         .navigationBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 24.dp),
                 ) {
+                    // Language choice is visible on the first screen, so farmers can pick
+                    // Luganda, Runyankole or Swahili without finding the globe menu.
+                    Text(
+                        stringResource(R.string.landing_language_sheet_title),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AppLocale.LANGUAGES.forEach { lang ->
+                            val selected = lang == currentLanguage
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (selected) KawaGreen else MintSurface,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { onLanguageSelected(lang) },
+                            ) {
+                                Text(
+                                    stringResource(languageNameRes(lang)),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 2.dp),
+                                    textAlign = TextAlign.Center,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) CardWhite else TextPrimary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(20.dp))
+
                     // 3-step row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
