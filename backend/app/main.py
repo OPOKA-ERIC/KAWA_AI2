@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import threading
 import uuid
 from contextlib import asynccontextmanager
@@ -7,8 +8,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, File, Form, Header, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -16,12 +18,53 @@ from sqlalchemy.orm import Session
 
 from app import __version__
 from app.config import Settings, get_settings
-from app.db import Analysis, ApiClient, ApiKey, Base, Feedback, UsageEvent, make_engine, make_session_factory
+from app.db import (
+    Analysis,
+    ApiClient,
+    ApiKey,
+    Base,
+    DeveloperUser,
+    Feedback,
+    PortalSession,
+    UsageEvent,
+    make_engine,
+    make_session_factory,
+)
 from app.inference import Classifier, InvalidImageError, confidence_band
-from app.security import hash_api_key
+from app.ratelimit import SlidingWindowLimiter
+from app.security import (
+    generate_api_key,
+    hash_api_key,
+    hash_password,
+    new_session_token,
+    verify_password,
+)
 
 STATIC_DIR = Path(__file__).parent / "static"
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png"}
+SESSION_COOKIE = "kawa_session"
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _as_utc(dt: datetime) -> datetime:
+    """SQLite returns naive datetimes; treat them as UTC."""
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+class SignupIn(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+    name: str = Field(min_length=1, max_length=120)
+    organisation: str = Field(min_length=1, max_length=160)
+
+
+class LoginIn(BaseModel):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class KeyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80, description="The system or person this key is for.")
 
 
 class ApiError(Exception):
@@ -79,6 +122,17 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
     )
     app.state.settings = settings
     app.state.classifier = classifier
+    auth_limiter = SlidingWindowLimiter(settings.auth_attempts_per_window, settings.auth_window_seconds)
+
+    if settings.origins_list:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.origins_list,
+            allow_credentials=True,  # the portal uses a session cookie
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+            expose_headers=["X-Request-ID"],
+        )
 
     # ---------- error envelope ----------
 
@@ -302,6 +356,172 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
             "window_days": 30,
             "calls": [{"endpoint": e, "status": s, "count": n} for e, s, n in rows],
         }
+
+    # ---------- developer accounts (portal) ----------
+
+    def get_developer(request: Request, session: Session = Depends(get_session)) -> DeveloperUser:
+        token = request.cookies.get(SESSION_COOKIE)
+        if not token:
+            raise ApiError(401, "not_signed_in", "Sign in to the developer portal.")
+        row = session.get(PortalSession, hash_api_key(token))
+        if row is None or _as_utc(row.expires_at) <= datetime.now(timezone.utc):
+            raise ApiError(401, "session_expired", "Your session has expired. Sign in again.")
+        user = session.get(DeveloperUser, row.user_id)
+        if user is None:
+            raise ApiError(401, "not_signed_in", "Sign in to the developer portal.")
+        return user
+
+    def start_session(session: Session, user: DeveloperUser, response: Response) -> None:
+        token, token_hash = new_session_token()
+        session.add(
+            PortalSession(
+                token_hash=token_hash,
+                user_id=user.id,
+                expires_at=datetime.now(timezone.utc) + timedelta(hours=settings.session_hours),
+            )
+        )
+        response.set_cookie(
+            SESSION_COOKIE,
+            token,
+            max_age=settings.session_hours * 3600,
+            httponly=True,
+            samesite="lax",
+            secure=settings.cookie_secure,
+            path="/",
+        )
+
+    def account_summary(session: Session, user: DeveloperUser) -> dict:
+        client = session.get(ApiClient, user.client_id)
+        return {
+            "email": user.email,
+            "name": user.name,
+            "organisation": client.organisation if client else "",
+            "client_id": user.client_id,
+        }
+
+    def check_auth_limit(request: Request, email: str) -> None:
+        ip = request.client.host if request.client else "unknown"
+        if not auth_limiter.hit(f"{ip}|{email}"):
+            raise ApiError(429, "rate_limited", "Too many attempts. Wait a few minutes and try again.")
+
+    @app.post("/v1/portal/signup", tags=["portal"], status_code=201)
+    def portal_signup(
+        body: SignupIn,
+        request: Request,
+        response: Response,
+        session: Session = Depends(get_session),
+    ):
+        email = body.email.strip().lower()
+        check_auth_limit(request, email)
+        if not EMAIL_RE.match(email):
+            raise ApiError(422, "invalid_email", "Enter a valid email address.")
+        if len(body.password) < settings.min_password_length:
+            raise ApiError(
+                422, "weak_password", f"Password must be at least {settings.min_password_length} characters."
+            )
+        if session.scalar(select(DeveloperUser).where(DeveloperUser.email == email)) is not None:
+            raise ApiError(409, "email_taken", "An account with this email already exists.")
+        client = ApiClient(name=body.organisation.strip(), organisation=body.organisation.strip())
+        session.add(client)
+        session.flush()
+        user = DeveloperUser(
+            email=email,
+            password_hash=hash_password(body.password),
+            name=body.name.strip(),
+            client_id=client.id,
+        )
+        session.add(user)
+        session.flush()
+        start_session(session, user, response)
+        session.commit()
+        return account_summary(session, user)
+
+    @app.post("/v1/portal/login", tags=["portal"])
+    def portal_login(
+        body: LoginIn,
+        request: Request,
+        response: Response,
+        session: Session = Depends(get_session),
+    ):
+        email = body.email.strip().lower()
+        check_auth_limit(request, email)
+        user = session.scalar(select(DeveloperUser).where(DeveloperUser.email == email))
+        if user is None or not verify_password(body.password, user.password_hash):
+            raise ApiError(401, "invalid_credentials", "Email or password is incorrect.")
+        start_session(session, user, response)
+        session.commit()
+        return account_summary(session, user)
+
+    @app.post("/v1/portal/logout", tags=["portal"])
+    def portal_logout(request: Request, response: Response, session: Session = Depends(get_session)):
+        token = request.cookies.get(SESSION_COOKIE)
+        if token:
+            row = session.get(PortalSession, hash_api_key(token))
+            if row is not None:
+                session.delete(row)
+                session.commit()
+        response.delete_cookie(SESSION_COOKIE, path="/")
+        return {"status": "signed_out"}
+
+    @app.get("/v1/portal/me", tags=["portal"])
+    def portal_me(user: DeveloperUser = Depends(get_developer), session: Session = Depends(get_session)):
+        return account_summary(session, user)
+
+    def key_view(key: ApiKey) -> dict:
+        return {
+            "id": key.id,
+            "name": key.name,
+            "prefix": key.key_prefix,
+            "created_at": key.created_at,
+            "last_used_at": key.last_used_at,
+            "revoked_at": key.revoked_at,
+            "status": "revoked" if key.revoked_at else "active",
+        }
+
+    @app.get("/v1/portal/keys", tags=["portal"])
+    def list_keys(user: DeveloperUser = Depends(get_developer), session: Session = Depends(get_session)):
+        keys = session.scalars(
+            select(ApiKey).where(ApiKey.client_id == user.client_id).order_by(ApiKey.created_at.desc())
+        ).all()
+        return {"keys": [key_view(k) for k in keys]}
+
+    @app.post("/v1/portal/keys", tags=["portal"], status_code=201)
+    def create_key(
+        body: KeyIn,
+        user: DeveloperUser = Depends(get_developer),
+        session: Session = Depends(get_session),
+    ):
+        active = session.scalar(
+            select(func.count(ApiKey.id)).where(ApiKey.client_id == user.client_id, ApiKey.revoked_at.is_(None))
+        )
+        if (active or 0) >= settings.max_active_keys_per_client:
+            raise ApiError(
+                409,
+                "key_limit",
+                f"Your organisation can have at most {settings.max_active_keys_per_client} active keys. Revoke one first.",
+            )
+        plaintext, prefix, digest = generate_api_key()
+        key = ApiKey(client_id=user.client_id, name=body.name.strip(), key_prefix=prefix, key_hash=digest)
+        session.add(key)
+        session.commit()
+        view = key_view(key)
+        view["api_key"] = plaintext
+        view["note"] = "This key is shown once. Copy it now and store it securely."
+        return view
+
+    @app.post("/v1/portal/keys/{key_id}/revoke", tags=["portal"])
+    def revoke_key(
+        key_id: str,
+        user: DeveloperUser = Depends(get_developer),
+        session: Session = Depends(get_session),
+    ):
+        key = session.get(ApiKey, key_id)
+        if key is None or key.client_id != user.client_id:
+            raise ApiError(404, "not_found", "No key with that id in your organisation.")
+        if key.revoked_at is None:
+            key.revoked_at = datetime.now(timezone.utc)
+            session.commit()
+        return key_view(key)
 
     return app
 

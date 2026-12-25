@@ -26,6 +26,23 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 5 * 1024 * 1024
     allowed_languages: list[str] = ["en", "lg", "nyn", "sw"]
 
+    # Developer portal accounts
+    session_hours: int = 12
+    max_active_keys_per_client: int = 20
+    cookie_secure: bool = False  # set True when served over HTTPS
+    min_password_length: int = 10
+    # Sign-up and sign-in attempts allowed per client IP and email in each window.
+    auth_attempts_per_window: int = 10
+    auth_window_seconds: int = 900
+
+    # Comma-separated browser origins allowed to call the API, e.g.
+    # "https://portal.partner.example,https://app.partner.example". Empty = none.
+    allowed_origins: str = ""
+
+    @property
+    def origins_list(self) -> list[str]:
+        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
 
 @lru_cache
 def get_settings() -> Settings:

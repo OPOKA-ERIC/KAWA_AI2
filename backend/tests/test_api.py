@@ -322,3 +322,145 @@ def test_real_model_end_to_end(tmp_path):
         assert body["detected_condition"] in {c.lower() for c in DEFAULT_CLASS_NAMES}
         assert 0.0 <= body["confidence"] <= 1.0
         assert set(body["probabilities"]) == {c.lower() for c in DEFAULT_CLASS_NAMES}
+
+
+# ---------- developer accounts and named keys ----------
+
+PASSWORD = "correct horse battery"
+
+
+def signup(c, email="dev@partner.test", org="Partner Ltd"):
+    return c.post(
+        "/v1/portal/signup",
+        json={"name": "Dev One", "organisation": org, "email": email, "password": PASSWORD},
+    )
+
+
+def create_key(c, name):
+    return c.post("/v1/portal/keys", json={"name": name})
+
+
+def test_signup_signs_in_and_creates_organisation(api):
+    r = signup(api)
+    assert r.status_code == 201
+    assert r.json()["organisation"] == "Partner Ltd"
+    assert "kawa_session" in r.cookies
+    me = api.get("/v1/portal/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == "dev@partner.test"
+
+
+def test_portal_routes_require_sign_in(api):
+    assert api.get("/v1/portal/me").status_code == 401
+    assert api.get("/v1/portal/keys").json()["error"]["code"] == "not_signed_in"
+
+
+def test_signup_validation_and_duplicates(api):
+    assert signup(api, email="not-an-email").status_code == 422
+    short = api.post(
+        "/v1/portal/signup",
+        json={"name": "A", "organisation": "O", "email": "a@b.test", "password": "short"},
+    )
+    assert short.status_code == 422
+    assert signup(api, email="dup@partner.test").status_code == 201
+    other = TestClient(api.app)
+    dup = signup(other, email="DUP@partner.test")
+    assert dup.status_code == 409
+    assert dup.json()["error"]["code"] == "email_taken"
+
+
+def test_login_checks_password(api):
+    signup(api, email="login@partner.test")
+    api.post("/v1/portal/logout")
+    bad = api.post("/v1/portal/login", json={"email": "login@partner.test", "password": "wrong-password"})
+    assert bad.status_code == 401
+    assert bad.json()["error"]["code"] == "invalid_credentials"
+    good = api.post("/v1/portal/login", json={"email": "login@partner.test", "password": PASSWORD})
+    assert good.status_code == 200
+    assert api.get("/v1/portal/me").status_code == 200
+
+
+def test_logout_ends_session(api):
+    signup(api, email="out@partner.test")
+    assert api.post("/v1/portal/logout").status_code == 200
+    assert api.get("/v1/portal/me").status_code == 401
+
+
+def test_named_keys_are_created_listed_and_work(api):
+    signup(api, email="keys@partner.test")
+    system = create_key(api, "Platform A production").json()
+    person = create_key(api, "Agronomist - Gulu").json()
+    assert system["api_key"].startswith("kwa_live_")
+    assert person["api_key"] != system["api_key"]
+
+    listing = api.get("/v1/portal/keys").json()["keys"]
+    names = {k["name"] for k in listing}
+    assert names == {"Platform A production", "Agronomist - Gulu"}
+    assert all("api_key" not in k for k in listing)  # secrets are never listed again
+
+    for issued in (system, person):
+        r = api.get("/v1/diseases", headers=auth(issued["api_key"]))
+        assert r.status_code == 200
+
+
+def test_revoking_one_key_leaves_others_working(api):
+    signup(api, email="revoke@partner.test")
+    a = create_key(api, "System A").json()
+    b = create_key(api, "System B").json()
+    assert api.post(f"/v1/portal/keys/{a['id']}/revoke").status_code == 200
+    assert api.get("/v1/diseases", headers=auth(a["api_key"])).status_code == 401
+    assert api.get("/v1/diseases", headers=auth(b["api_key"])).status_code == 200
+    statuses = {k["name"]: k["status"] for k in api.get("/v1/portal/keys").json()["keys"]}
+    assert statuses == {"System A": "revoked", "System B": "active"}
+
+
+def test_accounts_cannot_see_or_revoke_each_others_keys(api):
+    signup(api, email="owner@partner.test", org="Owner Org")
+    owner_key = create_key(api, "Owner system").json()
+    other = TestClient(api.app)
+    signup(other, email="other@partner.test", org="Other Org")
+    assert other.get("/v1/portal/keys").json()["keys"] == []
+    r = other.post(f"/v1/portal/keys/{owner_key['id']}/revoke")
+    assert r.status_code == 404
+    assert api.get("/v1/diseases", headers=auth(owner_key["api_key"])).status_code == 200
+
+
+def test_key_limit_per_organisation(settings):
+    limited = settings.model_copy(update={"max_active_keys_per_client": 2})
+    app = create_app(settings=limited, classifier=StubClassifier())
+    with TestClient(app) as c:
+        signup(c, email="limit@partner.test")
+        assert create_key(c, "one").status_code == 201
+        assert create_key(c, "two").status_code == 201
+        r = create_key(c, "three")
+        assert r.status_code == 409
+        assert r.json()["error"]["code"] == "key_limit"
+
+
+def test_login_attempts_are_rate_limited(settings):
+    limited = settings.model_copy(update={"auth_attempts_per_window": 4})  # sign-up counts too
+    app = create_app(settings=limited, classifier=StubClassifier())
+    with TestClient(app) as c:
+        signup(c, email="brute@partner.test")
+        codes = [
+            c.post("/v1/portal/login", json={"email": "brute@partner.test", "password": "wrong-password"}).status_code
+            for _ in range(4)
+        ]
+        assert codes[:3] == [401, 401, 401]
+        assert codes[3] == 429
+
+
+def test_cors_only_for_configured_origins(settings):
+    configured = settings.model_copy(update={"allowed_origins": "https://portal.partner.example"})
+    app = create_app(settings=configured, classifier=StubClassifier())
+    with TestClient(app) as c:
+        ok = c.options(
+            "/v1/health",
+            headers={"Origin": "https://portal.partner.example", "Access-Control-Request-Method": "GET"},
+        )
+        assert ok.headers.get("access-control-allow-origin") == "https://portal.partner.example"
+        other = c.options(
+            "/v1/health",
+            headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
+        )
+        assert "access-control-allow-origin" not in other.headers

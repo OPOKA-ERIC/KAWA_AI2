@@ -30,6 +30,14 @@
   .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:14px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; }
   .card h3 { margin-top:0; }
+  input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; font:inherit; margin:4px 0 12px; background:#fff; }
+  label { font-size:13px; font-weight:600; color:var(--green); }
+  button { background:var(--green); color:#fff; border:1px solid var(--green); padding:9px 16px; border-radius:4px; font:inherit; font-weight:600; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--green); }
+  button.danger { background:#fff; color:#C62828; border-color:#C62828; padding:5px 10px; font-size:13px; }
+  button:disabled { opacity:.6; cursor:default; }
+  [hidden] { display:none !important; }
+  .keybox { font-family: Consolas, "Courier New", monospace; background:#1e2420; color:#e8efe9; padding:12px; border-radius:6px; word-break:break-all; }
   footer { border-top:1px solid var(--line); padding:18px 32px; color:var(--muted); font-size:13px; text-align:center; }
 </style>
 </head>
@@ -43,6 +51,7 @@
 <nav>
   <a href="#overview">Overview</a>
   <a href="#access">Access</a>
+  <a href="#account">Account &amp; keys</a>
   <a href="#quickstart">Quick start</a>
   <a href="#endpoints">Endpoints</a>
   <a href="#errors">Errors &amp; limits</a>
@@ -75,11 +84,75 @@
 
 <section id="access">
   <h2>Access and authentication</h2>
-  <p>API keys are issued by the KawaAI team during partner onboarding. There is no self-service sign-up yet.
+  <p>Create an account in the Account &amp; keys section below to generate API keys. Issue a separate key for each system or person that calls the API, and revoke any key at any time.
   Send your key with every request:</p>
   <pre>Authorization: Bearer kwa_live_&lt;your key&gt;</pre>
   <div class="note">Keep keys on your server. Never place them in browser or mobile client code. A key is shown once when issued;
   if it is lost, ask KawaAI to revoke it and issue a new one.</div>
+</section>
+
+<section id="account">
+  <h2>Account and API keys</h2>
+  <p class="muted">Sign in to create keys. Give each system or person its own key so you can see who is calling the API and revoke one without affecting the rest.</p>
+
+  <div id="signedOut" class="cards">
+    <div class="card">
+      <h3>Create account</h3>
+      <form id="signupForm">
+        <label for="suName">Your name</label>
+        <input id="suName" name="name" autocomplete="name" required maxlength="120">
+        <label for="suOrg">Organisation</label>
+        <input id="suOrg" name="organisation" autocomplete="organization" required maxlength="160">
+        <label for="suEmail">Work email</label>
+        <input id="suEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+        <label for="suPass">Password (at least 10 characters)</label>
+        <input id="suPass" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+        <button type="submit">Create account</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Sign in</h3>
+      <form id="loginForm">
+        <label for="liEmail">Email</label>
+        <input id="liEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+        <label for="liPass">Password</label>
+        <input id="liPass" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        <button type="submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="signedIn" hidden>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div>
+        <strong id="whoOrg"></strong><br>
+        <span class="muted" id="whoUser"></span>
+      </div>
+      <button type="button" class="secondary" id="logoutBtn">Sign out</button>
+    </div>
+
+    <h3>Create a key</h3>
+    <form id="keyForm" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+      <div style="flex:1;min-width:240px;">
+        <label for="keyName">Name it after the system or person it is for</label>
+        <input id="keyName" name="name" required maxlength="80" placeholder="e.g. Platform A production, Agronomist - Gulu">
+      </div>
+      <button type="submit">Generate key</button>
+    </form>
+
+    <div id="newKey" class="note" hidden>
+      <strong>Copy this key now.</strong> It will not be shown again.
+      <div class="keybox" id="newKeyValue" style="margin-top:8px;"></div>
+    </div>
+
+    <h3>Your keys</h3>
+    <table>
+      <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Status</th><th></th></tr></thead>
+      <tbody id="keyRows"></tbody>
+    </table>
+  </div>
+
+  <p id="accountMsg" class="muted" role="status"></p>
 </section>
 
 <section id="quickstart">
@@ -182,5 +255,150 @@
   <a href="/openapi.json">OpenAPI specification</a>
 </footer>
 
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  function say(text, isError) {
+    $('accountMsg').textContent = text || '';
+    $('accountMsg').style.color = isError ? '#C62828' : '';
+  }
+
+  async function call(path, options) {
+    const opts = Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, options || {});
+    const res = await fetch(path, opts);
+    const body = await res.json().catch(function () { return {}; });
+    if (!res.ok) {
+      throw new Error((body.error && body.error.message) || ('Request failed (' + res.status + ')'));
+    }
+    return body;
+  }
+
+  function cell(text) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    return td;
+  }
+
+  async function loadKeys() {
+    const data = await call('/v1/portal/keys');
+    const tbody = $('keyRows');
+    tbody.textContent = '';
+    if (!data.keys.length) {
+      const tr = document.createElement('tr');
+      const td = cell('No keys yet. Generate one above.');
+      td.colSpan = 5;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    data.keys.forEach(function (k) {
+      const tr = document.createElement('tr');
+      tr.appendChild(cell(k.name));
+      tr.appendChild(cell(k.prefix + '…'));
+      tr.appendChild(cell(new Date(k.created_at).toLocaleDateString()));
+      tr.appendChild(cell(k.status));
+      const action = document.createElement('td');
+      if (k.status === 'active') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'danger';
+        btn.textContent = 'Revoke';
+        btn.addEventListener('click', async function () {
+          btn.disabled = true;
+          try {
+            await call('/v1/portal/keys/' + encodeURIComponent(k.id) + '/revoke', { method: 'POST' });
+            say('Key "' + k.name + '" revoked. Systems using it will stop working.');
+            await loadKeys();
+          } catch (err) {
+            say(err.message, true);
+            btn.disabled = false;
+          }
+        });
+        action.appendChild(btn);
+      }
+      tr.appendChild(action);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function showSignedIn(signedIn) {
+    $('signedOut').hidden = signedIn;
+    $('signedIn').hidden = !signedIn;
+    if (signedIn) await loadKeys();
+  }
+
+  async function refresh() {
+    try {
+      const me = await call('/v1/portal/me');
+      $('whoOrg').textContent = me.organisation;
+      $('whoUser').textContent = me.name + ' · ' + me.email;
+      await showSignedIn(true);
+    } catch (err) {
+      await showSignedIn(false);
+    }
+  }
+
+  $('signupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await call('/v1/portal/signup', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: f.name.value, organisation: f.organisation.value,
+          email: f.email.value, password: f.password.value,
+        }),
+      });
+      f.password.value = '';
+      say('Account created. Generate a key for each system or person that will call the API.');
+      await refresh();
+    } catch (err) {
+      say(err.message, true);
+    }
+  });
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await call('/v1/portal/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: f.email.value, password: f.password.value }),
+      });
+      f.password.value = '';
+      say('Signed in.');
+      await refresh();
+    } catch (err) {
+      say(err.message, true);
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', async function () {
+    try { await call('/v1/portal/logout', { method: 'POST' }); } catch (err) { /* ignore */ }
+    $('newKey').hidden = true;
+    say('Signed out.');
+    await refresh();
+  });
+
+  $('keyForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const name = $('keyName').value.trim();
+    if (!name) return;
+    try {
+      const created = await call('/v1/portal/keys', { method: 'POST', body: JSON.stringify({ name: name }) });
+      $('newKeyValue').textContent = created.api_key;
+      $('newKey').hidden = false;
+      $('keyName').value = '';
+      say('Key "' + created.name + '" generated.');
+      await loadKeys();
+    } catch (err) {
+      say(err.message, true);
+    }
+  });
+
+  refresh();
+})();
+</script>
 </body>
 </html>

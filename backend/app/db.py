@@ -44,18 +44,47 @@ class ApiClient(Base):
 
 
 class ApiKey(Base):
-    """Only a SHA-256 hash of the key is stored; the plaintext is shown once at creation."""
+    """Only a SHA-256 hash of the key is stored; the plaintext is shown once at creation.
+
+    `name` labels the key for the system or person it was issued to.
+    """
 
     __tablename__ = "api_keys"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uid)
     client_id: Mapped[str] = mapped_column(ForeignKey("api_clients.id"), index=True)
+    name: Mapped[str] = mapped_column(String(80), default="Default key")
     key_prefix: Mapped[str] = mapped_column(String(16))
     key_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     client: Mapped[ApiClient] = relationship(back_populates="keys")
+
+
+class DeveloperUser(Base):
+    """A person who signs in to the developer portal to manage their organisation's keys."""
+
+    __tablename__ = "developer_users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uid)
+    email: Mapped[str] = mapped_column(String(254), unique=True)  # stored lowercase
+    password_hash: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str] = mapped_column(String(120))
+    client_id: Mapped[str] = mapped_column(ForeignKey("api_clients.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PortalSession(Base):
+    """A browser login. Only a hash of the session token is stored."""
+
+    __tablename__ = "portal_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("developer_users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Analysis(Base):
