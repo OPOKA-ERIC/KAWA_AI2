@@ -23,6 +23,7 @@ class KawaAIApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        CrashRecorder.install(this)
         weatherSyncScheduler.schedulePeriodicSync()
     }
 }
