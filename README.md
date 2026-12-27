@@ -15,7 +15,7 @@ The MVP works offline for authentication, diagnosis, history, and cached weather
 | Document | Link |
 |---|---|
 | Design & implementation blueprint (v1.0) | [`docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf`](docs/KawaAI_Mobile_App_Design_Document_v1.0.pdf) |
-| Full UI design board | [`docs/design-board.html`](docs/design-board.html) · [PDF](KawaAI%20—%20Full%20UI%20Design%20Board.pdf) · [PNG](docs/assets/design-board.png) |
+| Full UI design board | [`docs/design-board.html`](docs/design-board.html) · [PDF](docs/design/KawaAI%20—%20Full%20UI%20Design%20Board.pdf) · [PNG](docs/assets/design-board.png) |
 
 The blueprint describes the wider product target. Where it differs from the
 current implementation (local auth vs. Supabase, on-device inference vs. API),
