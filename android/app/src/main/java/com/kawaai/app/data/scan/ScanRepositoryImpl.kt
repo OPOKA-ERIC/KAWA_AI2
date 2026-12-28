@@ -1,9 +1,17 @@
 package com.kawaai.app.data.scan
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import com.kawaai.app.core.database.ScanDao
 import com.kawaai.app.core.database.ScanEntity
+import com.kawaai.app.core.datastore.KawaPreferences
 import com.kawaai.app.core.ml.DiseaseClassifier
+import com.kawaai.app.core.ml.ModelAgreement
+import com.kawaai.app.core.net.AppAnalyzer
 import com.kawaai.app.core.util.ImageStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import com.kawaai.app.domain.model.ConfidenceBand
 import com.kawaai.app.domain.model.DiseaseCatalog
 import com.kawaai.app.domain.model.ScanResult
@@ -25,6 +33,9 @@ class ScanRepositoryImpl @Inject constructor(
     private val scanDao: ScanDao,
     private val classifier: DiseaseClassifier,
     private val imageStore: ImageStore,
+    private val appAnalyzer: AppAnalyzer,
+    private val preferences: KawaPreferences,
+    @ApplicationContext private val context: Context,
 ) : ScanRepository {
 
     override suspend fun submitScan(
@@ -42,29 +53,54 @@ class ScanRepositoryImpl @Inject constructor(
                 bitmap.recycle()
             }
 
-            val top = classification.top
-            val disease = DiseaseCatalog.forClassName(top.className)
-                ?: error("The model returned an unknown class: ${top.className}")
+            val phoneTop = classification.top
 
-            val band = confidenceBandFor(top.probability)
+            // Second opinion from the server model, only when online and the farmer agreed.
+            val remote = if (appAnalyzer.isConfigured() && preferences.onlineConsentOnce() && isOnline()) {
+                runCatching { appAnalyzer.analyze(File(imageUri).readBytes()) }.getOrNull()
+            } else {
+                null
+            }
+            val decision = remote?.let {
+                ModelAgreement.decide(phoneTop.className, phoneTop.probability, it.predictedClass, it.confidence)
+            }
+
+            val chosenClass = decision?.displayClass ?: phoneTop.className
+            val chosenConfidence = decision?.confidence ?: phoneTop.probability
+            val disease = DiseaseCatalog.forClassName(chosenClass)
+                ?: error("The model returned an unknown class: $chosenClass")
+
+            val band = if (decision?.inconclusive == true) ConfidenceBand.INCONCLUSIVE
+            else confidenceBandFor(chosenConfidence)
+            val versionLabel = if (remote != null) {
+                "${classification.modelVersion} + ${remote.modelVersion}"
+            } else {
+                classification.modelVersion
+            }
 
             val result = ScanResult(
                 id = UUID.randomUUID().toString(),
                 imageUri = imageUri,
-                predictedClass = top.className,
+                predictedClass = chosenClass,
                 displayName = disease.displayName,
-                confidence = top.probability,
+                confidence = chosenConfidence,
                 confidenceBand = band,
                 explanation = disease.description,
                 topK = classification.predictions.map { TopKPrediction(it.className, it.probability) },
                 symptoms = symptoms,
                 cropStage = cropStage,
-                modelVersion = classification.modelVersion,
+                modelVersion = versionLabel,
                 status = ScanStatus.COMPLETED,
             )
             scanDao.insert(result.toEntity())
             result
         }
+    }
+
+    private fun isOnline(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     override fun getHistory(): Flow<List<ScanResult>> =

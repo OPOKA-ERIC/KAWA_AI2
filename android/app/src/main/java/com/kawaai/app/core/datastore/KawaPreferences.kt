@@ -62,6 +62,8 @@ class KawaPreferences @Inject constructor(
         val KEY_CROP_STAGE = stringPreferencesKey("crop_stage")
         val KEY_ALERTS = booleanPreferencesKey("alerts_enabled")
         val KEY_DARK_MODE = booleanPreferencesKey("dark_mode")
+        val KEY_ONLINE_CONSENT = booleanPreferencesKey("online_analysis_consent")
+        val KEY_ONLINE_CONSENT_ASKED = booleanPreferencesKey("online_analysis_consent_asked")
     }
 
     private val data: Flow<Preferences> get() = context.kawaDataStore.data
@@ -167,6 +169,19 @@ class KawaPreferences @Inject constructor(
 
     suspend fun setAlertsEnabled(enabled: Boolean) {
         context.kawaDataStore.edit { it[KEY_ALERTS] = enabled }
+    }
+
+    suspend fun onlineConsentOnce(): Boolean =
+        context.kawaDataStore.data.first()[KEY_ONLINE_CONSENT] == true
+
+    suspend fun onlineConsentAskedOnce(): Boolean =
+        context.kawaDataStore.data.first()[KEY_ONLINE_CONSENT_ASKED] == true
+
+    suspend fun setOnlineConsent(granted: Boolean) {
+        context.kawaDataStore.edit {
+            it[KEY_ONLINE_CONSENT] = granted
+            it[KEY_ONLINE_CONSENT_ASKED] = true
+        }
     }
 
     suspend fun setDarkMode(enabled: Boolean) {

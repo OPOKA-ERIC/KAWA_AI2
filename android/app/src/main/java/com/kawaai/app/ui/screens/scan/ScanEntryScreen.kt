@@ -71,6 +71,25 @@ fun ScanEntryScreen(
         }
     }
 
+    val onlineConsentAsked by viewModel.onlineConsentAsked.collectAsState()
+    if (onlineConsentAsked == false) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.online_consent_title)) },
+            text = { Text(stringResource(R.string.online_consent_body)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.answerOnlineConsent(true) }) {
+                    Text(stringResource(R.string.online_consent_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.answerOnlineConsent(false) }) {
+                    Text(stringResource(R.string.online_consent_no))
+                }
+            },
+        )
+    }
+
     LaunchedEffect(scanState.completedScanId) {
         val id = scanState.completedScanId
         if (id != null) {

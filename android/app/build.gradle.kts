@@ -1,9 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+}
+
+// Values for the online second opinion are read from android/local.properties (git-ignored).
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -16,6 +24,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        // Online second opinion (app route). Values come from android/local.properties,
+        // which is git-ignored. Leave them out to build an offline-only app.
+        buildConfigField("String", "ANALYZE_URL", "\"${localProps.getProperty("kawaai.analyzeUrl", "")}\"")
+        buildConfigField("String", "APP_TOKEN", "\"${localProps.getProperty("kawaai.appToken", "")}\"")
     }
 
     buildTypes {
@@ -31,6 +44,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     androidResources {
         noCompress += "tflite"

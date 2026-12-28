@@ -1,6 +1,7 @@
 package com.kawaai.app
 
 import android.os.Bundle
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -52,7 +53,12 @@ class MainActivity : AppCompatActivity() {
                 AppLocale.localizedContext(baseContext, state.language)
             }
 
-            CompositionLocalProvider(LocalContext provides localizedContext) {
+            // The localized context replaces the Activity's context in Compose, so the Activity's
+            // result handler (used by the camera and gallery launchers) must be passed on explicitly.
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+            ) {
                 KawaAITheme(darkTheme = darkTheme) {
                     LaunchedEffect(darkTheme) {
                         WindowCompat.getInsetsController(window, window.decorView).apply {

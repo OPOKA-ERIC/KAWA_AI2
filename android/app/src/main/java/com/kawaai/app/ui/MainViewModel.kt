@@ -77,6 +77,21 @@ class MainViewModel @Inject constructor(
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
+    /** null while loading; false = the farmer has not answered the online question yet. */
+    private val _onlineConsentAsked = MutableStateFlow<Boolean?>(null)
+    val onlineConsentAsked: StateFlow<Boolean?> = _onlineConsentAsked.asStateFlow()
+
+    init {
+        viewModelScope.launch { _onlineConsentAsked.value = preferences.onlineConsentAskedOnce() }
+    }
+
+    fun answerOnlineConsent(granted: Boolean) {
+        viewModelScope.launch {
+            preferences.setOnlineConsent(granted)
+            _onlineConsentAsked.value = true
+        }
+    }
+
     private var prefs = FarmPreferences(
         cropStage = "Flowering",
         alertsEnabled = true,

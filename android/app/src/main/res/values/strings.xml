@@ -294,4 +294,8 @@
     <string name="treatment_chemical">Chemical</string>
     <string name="treatment_cultural">Cultural</string>
     <string name="weather_mixed_banner">Rain now, dry from %1$s. Mulch on %1$s when the ground is dry.</string>
+    <string name="online_consent_title">Check with our online model too?</string>
+    <string name="online_consent_body">When you are online, we can send the leaf photo to KawaAI\'s server for a second opinion. The photo is used only to classify the leaf and is not stored on the server. You can change this later. Without it, scans use the phone only.</string>
+    <string name="online_consent_yes">Yes, check online</string>
+    <string name="online_consent_no">No, phone only</string>
 </resources>
