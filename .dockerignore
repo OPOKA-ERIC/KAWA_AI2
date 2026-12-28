@@ -1,0 +1,7 @@
+# Send only what the Render image needs. Everything else stays out of the build.
+**
+!backend/requirements.txt
+!backend/app
+!backend/app/**
+!models/student_best.keras
+**/__pycache__
