@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hmac
+
 import re
 import threading
 import uuid
@@ -314,6 +316,36 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
             record_usage(session, client, endpoint, err.status)
             session.commit()
             raise
+
+    app_limiter = SlidingWindowLimiter(settings.app_rate_limit_per_hour, 3600)
+
+    @app.post("/v1/app/analyze", tags=["app"])
+    async def app_analyze(request: Request, file: UploadFile = File(..., description="Coffee leaf photo.")):
+        """Mobile app route. Nothing is stored on the server; the photo is only classified."""
+        if not settings.app_route_enabled or not settings.app_token:
+            raise ApiError(503, "app_route_disabled", "The online analysis service is not available.")
+        supplied = request.headers.get("x-app-token", "").encode()
+        if not hmac.compare_digest(supplied, settings.app_token.encode()):
+            raise ApiError(401, "unauthenticated", "Invalid app token.")
+        ip = request.client.host if request.client else "unknown"
+        if not app_limiter.hit(ip):
+            raise ApiError(429, "rate_limited", "Too many analyses from this network. Try again later.")
+        if file.content_type not in ALLOWED_IMAGE_TYPES:
+            raise ApiError(415, "unsupported_media_type", "Upload a JPEG or PNG image.")
+        data = await file.read(settings.max_upload_bytes + 1)
+        if len(data) > settings.max_upload_bytes:
+            raise ApiError(413, "image_too_large", "Image exceeds 5 MB.")
+        try:
+            prediction = get_classifier().predict(data)
+        except InvalidImageError:
+            raise ApiError(422, "invalid_image", "The file could not be read as an image.")
+        return {
+            "predicted_class": prediction.condition,
+            "confidence": prediction.confidence,
+            "confidence_band": confidence_band(prediction.confidence, settings.confidence_high, settings.confidence_low),
+            "probabilities": prediction.probabilities,
+            "model_version": settings.model_version,
+        }
 
     @app.get("/v1/analysis/{analysis_id}", tags=["analysis"], response_model=AnalysisOut)
     def get_analysis(analysis_id: str, client: ApiClient = Depends(get_client), session: Session = Depends(get_session)):

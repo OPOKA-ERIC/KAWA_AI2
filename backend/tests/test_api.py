@@ -493,3 +493,80 @@ def test_portal_page_is_not_cached(api):
     r = api.get("/portal")
     assert r.headers["cache-control"] == "no-cache"
     assert "Developer Portal" in r.text and "__BASE__" in r.text
+
+
+# ---------- App route (mobile app calls the model without a partner key) ----------
+
+APP_TOKEN = "test-app-token-123456"
+
+
+def app_settings(tmp_path: Path, **overrides) -> Settings:
+    base = dict(
+        database_url=f"sqlite:///{tmp_path / 'app.db'}",
+        model_path=tmp_path / "missing.keras",
+        app_route_enabled=True,
+        app_token=APP_TOKEN,
+        app_rate_limit_per_hour=100,
+    )
+    base.update(overrides)
+    return Settings(**base)
+
+
+def app_post(c, token: str | None = APP_TOKEN, content_type: str = "image/png", data: bytes | None = None):
+    headers = {"X-App-Token": token} if token is not None else {}
+    return c.post(
+        "/v1/app/analyze",
+        headers=headers,
+        files={"file": ("leaf.png", data if data is not None else png_bytes(), content_type)},
+    )
+
+
+def test_app_route_is_off_by_default(tmp_path):
+    app = create_app(settings=Settings(database_url=f"sqlite:///{tmp_path / 'x.db'}", model_path=tmp_path / "m.keras"),
+                     classifier=StubClassifier())
+    with TestClient(app) as c:
+        assert app_post(c).status_code == 503
+
+
+def test_app_route_rejects_wrong_or_missing_token(tmp_path):
+    app = create_app(settings=app_settings(tmp_path), classifier=StubClassifier())
+    with TestClient(app) as c:
+        assert app_post(c, token="wrong").status_code == 401
+        assert app_post(c, token=None).status_code == 401
+
+
+def test_app_route_classifies_without_a_partner_key(tmp_path):
+    app = create_app(settings=app_settings(tmp_path), classifier=StubClassifier())
+    with TestClient(app) as c:
+        r = app_post(c)
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert set(body) == {"predicted_class", "confidence", "confidence_band", "probabilities", "model_version"}
+        assert body["model_version"] == "kawamodel-2026.12"
+
+
+def test_app_route_rejects_non_images(tmp_path):
+    app = create_app(settings=app_settings(tmp_path), classifier=StubClassifier())
+    with TestClient(app) as c:
+        assert app_post(c, content_type="text/plain", data=b"hello").status_code == 415
+
+
+def test_app_route_rate_limits_by_ip(tmp_path):
+    app = create_app(settings=app_settings(tmp_path, app_rate_limit_per_hour=2), classifier=StubClassifier())
+    with TestClient(app) as c:
+        assert app_post(c).status_code == 200
+        assert app_post(c).status_code == 200
+        assert app_post(c).status_code == 429
+
+
+def test_app_route_stores_nothing(tmp_path):
+    settings = app_settings(tmp_path)
+    app = create_app(settings=settings, classifier=StubClassifier())
+    with TestClient(app) as c:
+        assert app_post(c).status_code == 200
+    engine = make_engine(settings.database_url)
+    Base.metadata.create_all(engine)
+    with make_session_factory(engine)() as s:
+        from sqlalchemy import func, select
+        assert s.scalar(select(func.count()).select_from(Analysis)) == 0
+    engine.dispose()

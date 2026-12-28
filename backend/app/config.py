@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     auth_attempts_per_window: int = 10
     auth_window_seconds: int = 900
 
+    # App route: the mobile app calls the model directly, without a partner key.
+    # Disabled unless APP_ROUTE_ENABLED=true AND APP_TOKEN is set. Kill switch: set false.
+    app_route_enabled: bool = False
+    app_token: str = ""
+    app_rate_limit_per_hour: int = 120  # per client IP; mobile networks share IPs
+
     # Comma-separated browser origins allowed to call the API, e.g.
     # "https://portal.partner.example,https://app.partner.example". Empty = none.
     allowed_origins: str = ""
