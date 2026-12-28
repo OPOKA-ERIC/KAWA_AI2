@@ -204,7 +204,7 @@ curl __BASE__/health</pre><button class="copy" type="button">Copy</button></div>
   <div class="codewrap"><pre>{
   "status": "ok",
   "version": "0.1.0",
-  "model_version": "student_best-2026.12",
+  "model_version": "kawamodel-2026.12",
   "model_loaded": false
 }</pre><button class="copy" type="button">Copy</button></div>
   <p class="muted"><code>model_loaded</code> becomes <code>true</code> after the first analysis; the model loads on demand.</p>
@@ -487,7 +487,7 @@ console.log(result.detected_condition, result.confidence_band, result.confidence
     "cercospora": 0.0200,
     "leaf_miner": 0.0088
   },
-  "model_version": "student_best-2026.12",
+  "model_version": "kawamodel-2026.12",
   "timestamp": "2026-12-25T10:00:00Z"
 }</pre><button class="copy" type="button">Copy</button></div>
   <p class="muted">Values are illustrative. Probabilities are rounded to four decimal places.</p>
@@ -534,7 +534,7 @@ console.log(result.detected_condition, result.confidence_band, result.confidence
   <p><span class="tag">Auth: API key</span></p>
   <div class="codewrap"><pre>curl __BASE__/diseases -H "Authorization: Bearer $KAWA_API_KEY"</pre><button class="copy" type="button">Copy</button></div>
   <div class="codewrap"><pre>{
-  "model_version": "student_best-2026.12",
+  "model_version": "kawamodel-2026.12",
   "classes": [
     { "id": "healthy", "training_name": "Healthy" },
     { "id": "coffee_leaf_rust", "training_name": "Coffee_Leaf_Rust" },

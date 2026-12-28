@@ -34,7 +34,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://kawaai:${POSTGRES_PASSWORD}@db:5432/kawaai
-      MODEL_PATH: /models/student_best.keras
+      MODEL_PATH: /models/KawaModel.keras
       COOKIE_SECURE: "true"
     volumes:
       - ../models:/models:ro

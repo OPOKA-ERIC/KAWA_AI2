@@ -59,11 +59,11 @@ sudo mkdir -p /opt/kawaai && sudo chown deploy:deploy /opt/kawaai && cd /opt/kaw
 git clone https://github.com/OPOKA-ERIC/KAWA_AI2.git && cd KAWA_AI2/deploy
 ```
 
-The model is in `models/student_best.keras` in the repository. If it is not pushed yet, copy it
+The model is in `models/KawaModel.keras` in the repository. If it is not pushed yet, copy it
 from your workstation:
 
 ```bash
-scp models/student_best.keras deploy@<server>:/opt/kawaai/KAWA_AI2/models/
+scp models/KawaModel.keras deploy@<server>:/opt/kawaai/KAWA_AI2/models/
 ```
 
 ## 4. Configure
@@ -92,7 +92,7 @@ Check the public endpoint:
 
 ```bash
 curl https://<DOMAIN>/v1/health
-# {"status":"ok","version":"0.1.0","model_version":"student_best-2026.12","model_loaded":false}
+# {"status":"ok","version":"0.1.0","model_version":"kawamodel-2026.12","model_loaded":false}
 ```
 
 Open `https://<DOMAIN>/portal` in a browser to confirm the developer portal loads over HTTPS.

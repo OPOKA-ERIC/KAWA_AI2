@@ -15,8 +15,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "sqlite:///./kawaai_api.db"
-    model_path: Path = REPO_ROOT / "models" / "student_best.keras"
-    model_version: str = "student_best-2026.12"
+    model_path: Path = REPO_ROOT / "models" / "KawaModel.keras"
+    model_version: str = "kawamodel-2026.12"
     class_names: list[str] = DEFAULT_CLASS_NAMES
     image_size: int = 128
 

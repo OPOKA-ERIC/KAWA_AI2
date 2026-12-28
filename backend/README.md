@@ -18,7 +18,7 @@ Partner API v0.1 is implemented and tested:
 Not yet built: weather advisory endpoints, the usage/billing ledger and revenue-share calculations,
 self-service partner sign-up, and the retraining pipeline behind `/v1/feedback`.
 
-Model served here is `models/student_best.keras` (5 classes). The Android app keeps its own 4-class
+Model served here is `models/KawaModel.keras` (5 classes). The Android app keeps its own 4-class
 offline model; the two are not interchangeable (see `ml/README.md`).
 
 ## Local development

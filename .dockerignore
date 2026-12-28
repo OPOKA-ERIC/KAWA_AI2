@@ -3,5 +3,5 @@
 !backend/requirements.txt
 !backend/app
 !backend/app/**
-!models/student_best.keras
+!models/KawaModel.keras
 **/__pycache__

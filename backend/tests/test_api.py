@@ -289,11 +289,11 @@ def test_model_missing_returns_503(api, settings):
         assert r.json()["error"]["code"] == "model_unavailable"
 
 
-REAL_MODEL = Path(__file__).resolve().parents[2] / "models" / "student_best.keras"
+REAL_MODEL = Path(__file__).resolve().parents[2] / "models" / "KawaModel.keras"
 MANIFEST = Path("/home/erick/DATASETS/COMBINED_DATASETS/KAWAAI_MASTER/manifest.csv")
 
 
-@pytest.mark.skipif(not REAL_MODEL.exists(), reason="student_best.keras not present")
+@pytest.mark.skipif(not REAL_MODEL.exists(), reason="KawaModel.keras not present")
 def test_real_model_end_to_end(tmp_path):
     import csv
 

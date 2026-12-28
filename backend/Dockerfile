@@ -7,7 +7,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TF_CPP_MIN_LOG_LEVEL=2 \
-    MODEL_PATH=/models/student_best.keras
+    MODEL_PATH=/models/KawaModel.keras
 
 WORKDIR /srv
 

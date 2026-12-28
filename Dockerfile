@@ -6,7 +6,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TF_CPP_MIN_LOG_LEVEL=2 \
-    MODEL_PATH=/models/student_best.keras
+    MODEL_PATH=/models/KawaModel.keras
 
 WORKDIR /srv
 
@@ -14,7 +14,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
-COPY models/student_best.keras /models/student_best.keras
+COPY models/KawaModel.keras /models/KawaModel.keras
 
 RUN useradd --system --uid 10001 kawaai && chown kawaai /srv
 USER kawaai
