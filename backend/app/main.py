@@ -24,10 +24,14 @@ from app.db import (
     Analysis,
     ApiClient,
     ApiKey,
+    AppEvent,
+    AppUser,
     Base,
     DeveloperUser,
+    FarmProfileRow,
     Feedback,
     PortalSession,
+    ScanRecord,
     UsageEvent,
     make_engine,
     make_session_factory,
@@ -90,6 +94,47 @@ class AnalysisOut(BaseModel):
     timestamp: datetime
 
 
+
+class AppUserIn(BaseModel):
+    user_id: str = Field(min_length=1, max_length=64)
+    phone: str = Field(default="", max_length=32)
+    full_name: str = Field(default="", max_length=120)
+    district: str = Field(default="", max_length=120)
+    farm_size_acres: float = 0.0
+    coffee_variety: str = Field(default="", max_length=80)
+    language: str = Field(default="English", max_length=32)
+
+class AppProfileIn(BaseModel):
+    user_id: str = Field(min_length=1, max_length=64)
+    full_name: str = Field(default="", max_length=120)
+    phone: str = Field(default="", max_length=32)
+    district: str = Field(default="", max_length=120)
+    farm_size_acres: float = 0.0
+    coffee_variety: str = Field(default="", max_length=80)
+    crop_stage: str = Field(default="", max_length=80)
+    alerts_enabled: bool = True
+
+class AppScanIn(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    user_id: str = Field(min_length=1, max_length=64)
+    image_ref: str | None = Field(default=None, max_length=512)
+    predicted_class: str = Field(min_length=1, max_length=64)
+    display_name: str = Field(default="", max_length=120)
+    confidence: float
+    confidence_band: str = Field(default="INCONCLUSIVE", max_length=16)
+    explanation: str = Field(default="", max_length=2000)
+    top_k: list[dict] = Field(default_factory=list)
+    symptoms: list[str] = Field(default_factory=list)
+    crop_stage: str | None = Field(default=None, max_length=80)
+    model_version: str = Field(default="", max_length=64)
+    status: str = Field(default="COMPLETED", max_length=24)
+    source: str = Field(default="device", max_length=32)
+    created_at: datetime | None = None
+
+class AppEventIn(BaseModel):
+    user_id: str | None = Field(default=None, max_length=64)
+    event_type: str = Field(min_length=1, max_length=64)
+    payload: dict = Field(default_factory=dict)
 class FeedbackIn(BaseModel):
     analysis_id: str
     reported_condition: str = Field(description="One of the disease ids from GET /v1/diseases, or 'unsure'.")
@@ -598,6 +643,91 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
             key.revoked_at = datetime.now(timezone.utc)
             session.commit()
         return key_view(key)
+
+    # ---------- mobile app online sync (tracks users/scans/events in DB) ----------
+
+    def require_app_token(request: Request) -> None:
+        if not settings.app_route_enabled or not settings.app_token:
+            raise ApiError(503, "app_route_disabled", "The online service is not available.")
+        supplied = request.headers.get("x-app-token", "").encode()
+        if not hmac.compare_digest(supplied, settings.app_token.encode()):
+            raise ApiError(401, "unauthenticated", "Invalid app token.")
+
+    @app.post("/v1/app/users/upsert", tags=["app"])
+    def app_upsert_user(body: AppUserIn, request: Request, session: Session = Depends(get_session)):
+        require_app_token(request)
+        row = session.get(AppUser, body.user_id)
+        now = datetime.now(timezone.utc)
+        if row is None:
+            row = AppUser(id=body.user_id, phone=body.phone, full_name=body.full_name, district=body.district,
+                          farm_size_acres=body.farm_size_acres, coffee_variety=body.coffee_variety,
+                          language=body.language, created_at=now, updated_at=now, last_seen_at=now)
+            session.add(row)
+            session.add(AppEvent(user_id=body.user_id, event_type="user_registered", payload={"phone": body.phone}))
+        else:
+            row.phone = body.phone or row.phone
+            row.full_name = body.full_name or row.full_name
+            row.district = body.district or row.district
+            row.farm_size_acres = body.farm_size_acres or row.farm_size_acres
+            row.coffee_variety = body.coffee_variety or row.coffee_variety
+            row.language = body.language or row.language
+            row.updated_at = now
+            row.last_seen_at = now
+        session.commit()
+        return {"ok": True, "user_id": row.id}
+
+    @app.post("/v1/app/profile/upsert", tags=["app"])
+    def app_upsert_profile(body: AppProfileIn, request: Request, session: Session = Depends(get_session)):
+        require_app_token(request)
+        user = session.get(AppUser, body.user_id)
+        if user is None:
+            user = AppUser(id=body.user_id, phone=body.phone, full_name=body.full_name, district=body.district,
+                           farm_size_acres=body.farm_size_acres, coffee_variety=body.coffee_variety)
+            session.add(user)
+        row = session.get(FarmProfileRow, body.user_id)
+        now = datetime.now(timezone.utc)
+        if row is None:
+            row = FarmProfileRow(user_id=body.user_id, full_name=body.full_name, phone=body.phone, district=body.district,
+                                 farm_size_acres=body.farm_size_acres, coffee_variety=body.coffee_variety,
+                                 crop_stage=body.crop_stage, alerts_enabled=body.alerts_enabled, updated_at=now)
+            session.add(row)
+        else:
+            row.full_name, row.phone, row.district = body.full_name, body.phone, body.district
+            row.farm_size_acres, row.coffee_variety = body.farm_size_acres, body.coffee_variety
+            row.crop_stage, row.alerts_enabled, row.updated_at = body.crop_stage, body.alerts_enabled, now
+        user.full_name, user.phone, user.district = body.full_name, body.phone, body.district
+        user.farm_size_acres, user.coffee_variety, user.updated_at = body.farm_size_acres, body.coffee_variety, now
+        session.add(AppEvent(user_id=body.user_id, event_type="profile_updated", payload={"district": body.district}))
+        session.commit()
+        return {"ok": True}
+
+    @app.post("/v1/app/scans", tags=["app"], status_code=201)
+    def app_record_scan(body: AppScanIn, request: Request, session: Session = Depends(get_session)):
+        require_app_token(request)
+        if session.get(AppUser, body.user_id) is None:
+            session.add(AppUser(id=body.user_id))
+        existing = session.get(ScanRecord, body.id)
+        if existing is not None:
+            return {"ok": True, "id": existing.id, "deduped": True}
+        row = ScanRecord(id=body.id, user_id=body.user_id, image_ref=body.image_ref,
+                         predicted_class=body.predicted_class, display_name=body.display_name,
+                         confidence=body.confidence, confidence_band=body.confidence_band,
+                         explanation=body.explanation, top_k=body.top_k, symptoms=body.symptoms,
+                         crop_stage=body.crop_stage, model_version=body.model_version,
+                         status=body.status, source=body.source, created_at=body.created_at or datetime.now(timezone.utc))
+        session.add(row)
+        session.add(AppEvent(user_id=body.user_id, event_type="scan_recorded",
+                             payload={"scan_id": body.id, "predicted_class": body.predicted_class,
+                                      "confidence": body.confidence, "source": body.source}))
+        session.commit()
+        return {"ok": True, "id": row.id}
+
+    @app.post("/v1/app/events", tags=["app"], status_code=201)
+    def app_record_event(body: AppEventIn, request: Request, session: Session = Depends(get_session)):
+        require_app_token(request)
+        session.add(AppEvent(user_id=body.user_id, event_type=body.event_type, payload=body.payload))
+        session.commit()
+        return {"ok": True}
 
     return app
 

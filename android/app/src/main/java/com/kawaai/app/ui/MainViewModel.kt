@@ -29,6 +29,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import android.net.Uri
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import kotlin.math.max
@@ -71,6 +75,8 @@ class MainViewModel @Inject constructor(
     private val treatmentRepository: TreatmentRepository,
     private val weatherRepository: WeatherRepository,
     private val imageStore: ImageStore,
+    private val appSync: com.kawaai.app.core.net.AppSync,
+    @ApplicationContext private val appContext: Context,
     connectivityObserver: ConnectivityObserver,
 ) : ViewModel() {
 
@@ -89,6 +95,8 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             preferences.setOnlineConsent(granted)
             _onlineConsentAsked.value = true
+            val uid = user?.id ?: preferences.accountOnce()?.id
+            syncOnline { appSync.event(uid, "online_consent", mapOf("granted" to granted)) }
         }
     }
 
@@ -414,5 +422,16 @@ class MainViewModel @Inject constructor(
                 weather = weather,
             )
         }
+    }
+
+    private suspend fun syncOnline(block: () -> Unit) {
+        if (!appSync.isConfigured() || !isOnline()) return
+        runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { block() } }
+    }
+
+    private fun isOnline(): Boolean {
+        val manager = appContext.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }

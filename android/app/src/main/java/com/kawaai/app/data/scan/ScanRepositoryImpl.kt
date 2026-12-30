@@ -9,6 +9,7 @@ import com.kawaai.app.core.datastore.KawaPreferences
 import com.kawaai.app.core.ml.DiseaseClassifier
 import com.kawaai.app.core.ml.ModelAgreement
 import com.kawaai.app.core.net.AppAnalyzer
+import com.kawaai.app.core.net.AppSync
 import com.kawaai.app.core.util.ImageStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -35,6 +36,7 @@ class ScanRepositoryImpl @Inject constructor(
     private val imageStore: ImageStore,
     private val appAnalyzer: AppAnalyzer,
     private val preferences: KawaPreferences,
+    private val appSync: AppSync,
     @ApplicationContext private val context: Context,
 ) : ScanRepository {
 
@@ -93,6 +95,30 @@ class ScanRepositoryImpl @Inject constructor(
                 status = ScanStatus.COMPLETED,
             )
             scanDao.insert(result.toEntity())
+
+            // Online-mode tracking: sync scan to Supabase-backed backend (best effort).
+            if (appSync.isConfigured() && isOnline()) {
+                val userId = preferences.accountOnce()?.id
+                if (userId != null) {
+                    appSync.recordScan(
+                        id = result.id,
+                        userId = userId,
+                        imageRef = result.imageUri,
+                        predictedClass = result.predictedClass,
+                        displayName = result.displayName,
+                        confidence = result.confidence,
+                        confidenceBand = result.confidenceBand.name,
+                        explanation = result.explanation,
+                        topK = result.topK.map { it.className to it.probability },
+                        symptoms = result.symptoms,
+                        cropStage = result.cropStage,
+                        modelVersion = result.modelVersion,
+                        status = result.status.name,
+                        source = if (remote != null) "online_second_opinion" else "device",
+                        createdAtMs = result.createdAt,
+                    )
+                }
+            }
             result
         }
     }

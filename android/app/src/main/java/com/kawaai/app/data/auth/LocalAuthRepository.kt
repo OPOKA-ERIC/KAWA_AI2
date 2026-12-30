@@ -1,9 +1,14 @@
 package com.kawaai.app.data.auth
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import com.kawaai.app.core.datastore.KawaPreferences
 import com.kawaai.app.core.datastore.StoredAccount
+import com.kawaai.app.core.net.AppSync
 import com.kawaai.app.domain.model.User
 import com.kawaai.app.domain.repository.AuthRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,10 +20,13 @@ import javax.inject.Singleton
 /**
  * Offline-first credentials. The farmer's account and salted credential hash
  * live on the device, so registration and login work with no network.
+ * When online mode is configured, auth/profile events are synced to the backend (Supabase DB).
  */
 @Singleton
 class LocalAuthRepository @Inject constructor(
     private val preferences: KawaPreferences,
+    private val appSync: AppSync,
+    @ApplicationContext private val context: Context,
 ) : AuthRepository {
 
     override suspend fun login(identifier: String, secret: String): Result<User> =
@@ -44,6 +52,10 @@ class LocalAuthRepository @Inject constructor(
             }
 
             preferences.startSession(UUID.randomUUID().toString())
+            syncOnline {
+                appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language)
+                appSync.event(account.id, "login", mapOf("phone" to account.phone))
+            }
             Result.success(account.toUser())
         }
 
@@ -84,11 +96,17 @@ class LocalAuthRepository @Inject constructor(
             coffeeVariety = coffeeVariety,
         )
         preferences.saveAccount(account, credentials, startSession = true)
+        syncOnline {
+            appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language)
+            appSync.event(account.id, "register", mapOf("phone" to account.phone, "district" to account.district))
+        }
         Result.success(account.toUser())
     }
 
     override suspend fun logout() {
+        val id = preferences.accountOnce()?.id
         preferences.clearSession()
+        syncOnline { appSync.event(id, "logout") }
     }
 
     override fun currentUser(): Flow<User?> = preferences.currentUser
@@ -115,4 +133,15 @@ class LocalAuthRepository @Inject constructor(
         farmSizeAcres = farmSizeAcres,
         coffeeVariety = coffeeVariety,
     )
+
+    private suspend fun syncOnline(block: () -> Unit) = withContext(Dispatchers.IO) {
+        if (!appSync.isConfigured() || !isOnline()) return@withContext
+        runCatching { block() }
+    }
+
+    private fun isOnline(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
 }

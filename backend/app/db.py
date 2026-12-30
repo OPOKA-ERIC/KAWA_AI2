@@ -9,6 +9,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    JSON,
     String,
     UniqueConstraint,
     create_engine,
@@ -135,6 +136,73 @@ class Feedback(Base):
     consent_training: Mapped[bool] = mapped_column(Boolean, default=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
     verified_condition: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AppUser(Base):
+    """Mobile app user tracked when online mode is enabled."""
+
+    __tablename__ = "app_users"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(32))
+    full_name: Mapped[str] = mapped_column(String(120), default="")
+    district: Mapped[str] = mapped_column(String(120), default="")
+    farm_size_acres: Mapped[float] = mapped_column(Float, default=0.0)
+    coffee_variety: Mapped[str] = mapped_column(String(80), default="")
+    language: Mapped[str] = mapped_column(String(32), default="English")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class FarmProfileRow(Base):
+    """Farm profile synced from the mobile app."""
+
+    __tablename__ = "farm_profiles"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("app_users.id"), primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(120), default="")
+    phone: Mapped[str] = mapped_column(String(32), default="")
+    district: Mapped[str] = mapped_column(String(120), default="")
+    farm_size_acres: Mapped[float] = mapped_column(Float, default=0.0)
+    coffee_variety: Mapped[str] = mapped_column(String(80), default="")
+    crop_stage: Mapped[str] = mapped_column(String(80), default="")
+    alerts_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ScanRecord(Base):
+    """Diagnosis result synced from the mobile app."""
+
+    __tablename__ = "scan_records"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("app_users.id"), index=True)
+    image_ref: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    predicted_class: Mapped[str] = mapped_column(String(64))
+    display_name: Mapped[str] = mapped_column(String(120), default="")
+    confidence: Mapped[float] = mapped_column(Float)
+    confidence_band: Mapped[str] = mapped_column(String(16))
+    explanation: Mapped[str] = mapped_column(String(2000), default="")
+    top_k: Mapped[list] = mapped_column(JSON, default=list)
+    symptoms: Mapped[list] = mapped_column(JSON, default=list)
+    crop_stage: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    model_version: Mapped[str] = mapped_column(String(64), default="")
+    status: Mapped[str] = mapped_column(String(24), default="COMPLETED")
+    source: Mapped[str] = mapped_column(String(32), default="device")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AppEvent(Base):
+    """Mobile app event audit log (login, register, consent, ...)."""
+
+    __tablename__ = "app_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("app_users.id"), index=True, nullable=True)
+    event_type: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
