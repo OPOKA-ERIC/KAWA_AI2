@@ -663,6 +663,7 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
                           farm_size_acres=body.farm_size_acres, coffee_variety=body.coffee_variety,
                           language=body.language, created_at=now, updated_at=now, last_seen_at=now)
             session.add(row)
+            session.flush()
             session.add(AppEvent(user_id=body.user_id, event_type="user_registered", payload={"phone": body.phone}))
         else:
             row.phone = body.phone or row.phone
@@ -684,6 +685,7 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
             user = AppUser(id=body.user_id, phone=body.phone, full_name=body.full_name, district=body.district,
                            farm_size_acres=body.farm_size_acres, coffee_variety=body.coffee_variety)
             session.add(user)
+            session.flush()
         row = session.get(FarmProfileRow, body.user_id)
         now = datetime.now(timezone.utc)
         if row is None:
@@ -705,7 +707,8 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
     def app_record_scan(body: AppScanIn, request: Request, session: Session = Depends(get_session)):
         require_app_token(request)
         if session.get(AppUser, body.user_id) is None:
-            session.add(AppUser(id=body.user_id))
+            session.add(AppUser(id=body.user_id, phone=""))
+            session.flush()
         existing = session.get(ScanRecord, body.id)
         if existing is not None:
             return {"ok": True, "id": existing.id, "deduped": True}
@@ -725,6 +728,9 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
     @app.post("/v1/app/events", tags=["app"], status_code=201)
     def app_record_event(body: AppEventIn, request: Request, session: Session = Depends(get_session)):
         require_app_token(request)
+        if body.user_id and session.get(AppUser, body.user_id) is None:
+            session.add(AppUser(id=body.user_id, phone=""))
+            session.flush()
         session.add(AppEvent(user_id=body.user_id, event_type=body.event_type, payload=body.payload))
         session.commit()
         return {"ok": True}
