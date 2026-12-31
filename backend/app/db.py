@@ -145,7 +145,11 @@ class AppUser(Base):
     __tablename__ = "app_users"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    phone: Mapped[str] = mapped_column(String(32))
+    phone: Mapped[str] = mapped_column(String(32), index=True)
+    # Salted PBKDF2 hash from the phone, so the server can check a login. Nullable for older rows.
+    credential_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    credential_salt: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    credential_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
     full_name: Mapped[str] = mapped_column(String(120), default="")
     district: Mapped[str] = mapped_column(String(120), default="")
     farm_size_acres: Mapped[float] = mapped_column(Float, default=0.0)

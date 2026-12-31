@@ -27,12 +27,65 @@ class AppSync @Inject constructor() {
         }
     }
 
-    fun upsertUser(userId: String, phone: String, fullName: String, district: String, farmSizeAcres: Float, coffeeVariety: String, language: String) {
+    fun upsertUser(
+        userId: String, phone: String, fullName: String, district: String, farmSizeAcres: Float,
+        coffeeVariety: String, language: String,
+        credential: com.kawaai.app.core.datastore.StoredCredentials? = null,
+    ) {
         post("/v1/app/users/upsert", JSONObject().apply {
             put("user_id", userId); put("phone", phone); put("full_name", fullName)
             put("district", district); put("farm_size_acres", farmSizeAcres.toDouble())
             put("coffee_variety", coffeeVariety); put("language", language)
+            if (credential != null) {
+                put("credential", JSONObject().apply {
+                    put("kind", credential.kind)
+                    put("salt", credential.saltBase64)
+                    put("hash", credential.hashBase64)
+                })
+            }
         })
+    }
+
+    /** Result of asking the server to check a phone and PIN/password. */
+    sealed class LoginOutcome {
+        data class Found(val userId: String, val fullName: String, val district: String,
+                         val farmSizeAcres: Float, val coffeeVariety: String) : LoginOutcome()
+        object Invalid : LoginOutcome()
+        object Unreachable : LoginOutcome()
+    }
+
+    fun login(phone: String, secret: String): LoginOutcome {
+        if (!isConfigured()) return LoginOutcome.Unreachable
+        return try {
+            val conn = (URL(baseUrl() + "/v1/app/login").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"; connectTimeout = 10_000; readTimeout = 15_000; doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("X-App-Token", BuildConfig.APP_TOKEN)
+            }
+            try {
+                conn.outputStream.use {
+                    it.write(JSONObject().apply { put("phone", phone); put("secret", secret) }.toString().toByteArray())
+                }
+                when (conn.responseCode) {
+                    in 200..299 -> {
+                        val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                        LoginOutcome.Found(
+                            userId = json.getString("user_id"),
+                            fullName = json.optString("full_name"),
+                            district = json.optString("district"),
+                            farmSizeAcres = json.optDouble("farm_size_acres", 0.0).toFloat(),
+                            coffeeVariety = json.optString("coffee_variety"),
+                        )
+                    }
+                    401 -> LoginOutcome.Invalid
+                    else -> LoginOutcome.Unreachable
+                }
+            } finally {
+                conn.disconnect()
+            }
+        } catch (e: java.io.IOException) {
+            LoginOutcome.Unreachable
+        }
     }
 
     fun upsertProfile(userId: String, fullName: String, phone: String, district: String, farmSizeAcres: Float, coffeeVariety: String, cropStage: String, alertsEnabled: Boolean) {

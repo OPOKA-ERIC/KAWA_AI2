@@ -299,4 +299,10 @@
     <string name="online_consent_yes">Yes, check online</string>
     <string name="online_consent_no">No, phone only</string>
     <string name="landing_subtitle">Spot coffee leaf disease early and get treatment advice, even without internet.</string>
+    <!-- Farm alerts -->
+    <string name="alert_channel_name">Weather and disease alerts</string>
+    <string name="alert_rain_title">Rain expected %1$s</string>
+    <string name="alert_rain_body">%1$d%% chance of rain. Plan spraying and mulching for a drier day.</string>
+    <string name="alert_outbreak_title">Disease reported near you</string>
+    <string name="alert_outbreak_body">%1$d farms in %2$s reported %3$s in the last 2 weeks. Check your leaves.</string>
 </resources>

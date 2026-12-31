@@ -31,15 +31,11 @@ class LocalAuthRepository @Inject constructor(
 
     override suspend fun login(identifier: String, secret: String): Result<User> =
         withContext(Dispatchers.Default) {
-            val account = preferences.accountOnce()
-                ?: return@withContext Result.failure(
-                    IllegalStateException("No account found on this device. Please register first.")
-                )
             val phone = normalisePhone(identifier)
-            if (account.phone != phone) {
-                return@withContext Result.failure(
-                    IllegalArgumentException("That phone number does not match the saved account.")
-                )
+            val account = preferences.accountOnce()
+            if (account == null || account.phone != phone) {
+                // Not on this phone (new phone or app reinstalled): check the server account.
+                return@withContext loginFromServer(phone, secret, hasLocalAccount = account != null)
             }
             val credentials = preferences.credentialsOnce()
                 ?: return@withContext Result.failure(
@@ -53,11 +49,40 @@ class LocalAuthRepository @Inject constructor(
 
             preferences.startSession(UUID.randomUUID().toString())
             syncOnline {
-                appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language)
+                appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language, credentials)
                 appSync.event(account.id, "login", mapOf("phone" to account.phone))
             }
             Result.success(account.toUser())
         }
+
+    /** Checks the phone and PIN/password on the server, then restores the account on this phone. */
+    private suspend fun loginFromServer(phone: String, secret: String, hasLocalAccount: Boolean): Result<User> {
+        val outcome = withContext(Dispatchers.IO) { appSync.login(phone, secret) }
+        return when (outcome) {
+            is AppSync.LoginOutcome.Found -> {
+                val kind = if (secret.length == 4 && secret.all(Char::isDigit)) "pin" else "password"
+                val account = StoredAccount(
+                    id = outcome.userId,
+                    fullName = outcome.fullName,
+                    phone = phone,
+                    district = outcome.district,
+                    farmSizeAcres = outcome.farmSizeAcres,
+                    coffeeVariety = outcome.coffeeVariety,
+                )
+                preferences.saveAccount(account, PasswordHasher.create(secret, kind), startSession = true)
+                Result.success(account.toUser())
+            }
+            AppSync.LoginOutcome.Invalid -> Result.failure(
+                IllegalArgumentException(
+                    if (hasLocalAccount) "Incorrect PIN or password."
+                    else "No account found for this number, or the PIN or password is wrong. New here? Register first."
+                )
+            )
+            AppSync.LoginOutcome.Unreachable -> Result.failure(
+                IllegalStateException("Could not reach KawaAI to check your account. Connect to the internet and try again.")
+            )
+        }
+    }
 
     override suspend fun register(
         email: String,
@@ -97,7 +122,7 @@ class LocalAuthRepository @Inject constructor(
         )
         preferences.saveAccount(account, credentials, startSession = true)
         syncOnline {
-            appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language)
+            appSync.upsertUser(account.id, account.phone, account.fullName, account.district, account.farmSizeAcres, account.coffeeVariety, preferences.farmPreferencesOnce().language, credentials)
             appSync.event(account.id, "register", mapOf("phone" to account.phone, "district" to account.district))
         }
         Result.success(account.toUser())

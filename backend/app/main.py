@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import hmac
@@ -12,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, File, Form, Header, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -98,10 +99,22 @@ class AnalysisOut(BaseModel):
 
 
 
+class AppCredentialIn(BaseModel):
+    kind: Literal["pin", "password"]
+    salt: str = Field(max_length=64)
+    hash: str = Field(max_length=128)
+
+
+class AppLoginIn(BaseModel):
+    phone: str = Field(min_length=9, max_length=32)
+    secret: str = Field(min_length=1, max_length=128)
+
+
 class AppUserIn(BaseModel):
     user_id: str = Field(min_length=1, max_length=64)
     phone: str = Field(default="", max_length=32)
     full_name: str = Field(default="", max_length=120)
+    credential: AppCredentialIn | None = None
     district: str = Field(default="", max_length=120)
     farm_size_acres: float = 0.0
     coffee_variety: str = Field(default="", max_length=80)
@@ -685,8 +698,45 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
             row.language = body.language or row.language
             row.updated_at = now
             row.last_seen_at = now
+        if body.credential is not None:
+            row.credential_kind = body.credential.kind
+            row.credential_salt = body.credential.salt
+            row.credential_hash = body.credential.hash
         session.commit()
         return {"ok": True, "user_id": row.id}
+
+    @app.post("/v1/app/login", tags=["app"])
+    def app_login(body: AppLoginIn, request: Request, session: Session = Depends(get_session)):
+        """Check a phone and PIN/password against the stored hash and return the account.
+
+        Wrong number, unknown account and wrong secret all return the same 401,
+        so the response does not reveal which phone numbers are registered.
+        """
+        require_app_token(request)
+        phone = re.sub(r"\D", "", body.phone)
+        row = session.scalars(
+            select(AppUser)
+            .where(AppUser.phone == phone, AppUser.credential_hash.is_not(None))
+            .order_by(AppUser.updated_at.desc())
+        ).first()
+        if row is None or not row.credential_salt:
+            raise HTTPException(status_code=401, detail="invalid_credentials")
+        salt = base64.b64decode(row.credential_salt)
+        expected = base64.b64decode(row.credential_hash or "")
+        actual = hashlib.pbkdf2_hmac("sha256", body.secret.encode("utf-8"), salt, 120_000, dklen=32)
+        if not hmac.compare_digest(expected, actual):
+            raise HTTPException(status_code=401, detail="invalid_credentials")
+        row.last_seen_at = datetime.now(timezone.utc)
+        session.commit()
+        return {
+            "user_id": row.id,
+            "phone": row.phone,
+            "full_name": row.full_name,
+            "district": row.district,
+            "farm_size_acres": row.farm_size_acres,
+            "coffee_variety": row.coffee_variety,
+            "language": row.language,
+        }
 
     @app.post("/v1/app/profile/upsert", tags=["app"])
     def app_upsert_profile(body: AppProfileIn, request: Request, session: Session = Depends(get_session)):
@@ -713,6 +763,42 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
         session.add(AppEvent(user_id=body.user_id, event_type="profile_updated", payload={"district": body.district}))
         session.commit()
         return {"ok": True}
+
+    @app.get("/v1/app/outbreaks", tags=["app"])
+    def app_outbreaks(district: str, request: Request, session: Session = Depends(get_session)):
+        """Disease outbreak signal for a district over the last 14 days.
+
+        Only counts non-healthy scans, and only reports a warning when at least
+        OUTBREAK_MIN_FARMS different farms are involved, so one farm is never exposed.
+        """
+        require_app_token(request)
+        name = district.strip()
+        window_days = 14
+        min_farms = 3
+        since = datetime.now(timezone.utc) - timedelta(days=window_days)
+        rows = session.execute(
+            select(ScanRecord.predicted_class, ScanRecord.display_name, ScanRecord.user_id)
+            .join(AppUser, AppUser.id == ScanRecord.user_id)
+            .where(func.lower(AppUser.district) == name.lower())
+            .where(ScanRecord.created_at >= since)
+        ).all()
+        sick = [r for r in rows if r.predicted_class.lower() != "healthy"]
+        farms = {r.user_id for r in sick}
+        if len(farms) < min_farms:
+            return {"district": name, "window_days": window_days, "warning": False}
+        tally_counts: dict[str, int] = {}
+        for r in sick:
+            label = r.display_name or r.predicted_class
+            tally_counts[label] = tally_counts.get(label, 0) + 1
+        top = max(tally_counts, key=tally_counts.get)
+        return {
+            "district": name,
+            "window_days": window_days,
+            "warning": True,
+            "condition": top,
+            "farms": len(farms),
+            "cases": len(sick),
+        }
 
     @app.post("/v1/app/scans", tags=["app"], status_code=201)
     def app_record_scan(body: AppScanIn, request: Request, session: Session = Depends(get_session)):

@@ -12,7 +12,12 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.kawaai.app.R
 import com.kawaai.app.core.datastore.KawaPreferences
+import com.kawaai.app.core.net.OutbreakApi
+import com.kawaai.app.core.notify.AlertNotifier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.kawaai.app.domain.repository.WeatherRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -38,7 +43,47 @@ class WeatherSyncWorker @AssistedInject constructor(
         val district = preferences.accountOnce()?.district?.takeIf { it.isNotBlank() }
             ?: return Result.success()
         val result = weatherRepository.refreshWeather(district)
-        return if (result.isSuccess) Result.success() else Result.retry()
+        if (result.isFailure) return Result.retry()
+
+        val alertsOn = preferences.farmPreferencesOnce().alertsEnabled
+        if (alertsOn) checkAlerts(district, result.getOrNull())
+        return Result.success()
+    }
+
+    /** Sends each alert at most once per day, so the 15-minute sync does not spam the farmer. */
+    private suspend fun checkAlerts(district: String, bundle: com.kawaai.app.domain.model.WeatherBundle?) {
+        val prefs = applicationContext.getSharedPreferences("farm_alerts", Context.MODE_PRIVATE)
+        val today = java.time.LocalDate.now(weatherZone).toString()
+
+        val tomorrow = bundle?.forecast?.getOrNull(1)
+        if (tomorrow != null && tomorrow.rainPct >= 60) {
+            val key = "rain-$today"
+            if (!prefs.getBoolean(key, false)) {
+                AlertNotifier.show(
+                    applicationContext,
+                    id = 1001,
+                    title = applicationContext.getString(R.string.alert_rain_title, tomorrow.day),
+                    text = applicationContext.getString(R.string.alert_rain_body, tomorrow.rainPct),
+                )
+                prefs.edit().putBoolean(key, true).apply()
+            }
+        }
+
+        val outbreakKey = "outbreak-$today"
+        if (!prefs.getBoolean(outbreakKey, false)) {
+            val outbreak = withContext(Dispatchers.IO) { OutbreakApi.fetch(district) }
+            if (outbreak != null) {
+                AlertNotifier.show(
+                    applicationContext,
+                    id = 1002,
+                    title = applicationContext.getString(R.string.alert_outbreak_title),
+                    text = applicationContext.getString(
+                        R.string.alert_outbreak_body, outbreak.farms, district, outbreak.condition,
+                    ),
+                )
+            }
+            prefs.edit().putBoolean(outbreakKey, true).apply()
+        }
     }
 }
 

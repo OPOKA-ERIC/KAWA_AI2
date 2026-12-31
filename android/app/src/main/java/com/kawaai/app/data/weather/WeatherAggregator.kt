@@ -70,12 +70,23 @@ internal object WeatherAggregator {
 
 internal fun buildWeatherAdvice(forecast: List<DayWeather>): List<String> {
     val tomorrow = forecast.getOrNull(1)
+    val month = java.time.LocalDate.now(weatherZone).monthValue
     return buildList {
         val today = forecast.firstOrNull()
         if (today != null && today.rainPct >= 50) {
             add("Delay spraying — rain is likely today")
         } else if (today != null) {
             add("Good window for spraying today")
+        }
+        val sprayDays = forecast.filter { it.rainPct < 30 }.take(3).map { it.day }
+        if (sprayDays.isNotEmpty()) {
+            add("Safe spray days this week: ${sprayDays.joinToString(", ")}")
+        } else if (forecast.isNotEmpty()) {
+            add("No dry day for spraying this week. Wait for a dry spell.")
+        }
+        when (month) {
+            3, 4, 5, 9, 10, 11 -> add("Rainy season: keep drains clear and scout for leaf spot")
+            else -> add("Drier season: mulch and water young trees")
         }
         if (forecast.count { it.rainPct < 50 } >= 3) add("Mulch to conserve soil moisture")
         if (forecast.count { it.rainPct >= 50 } >= 3) add("Check drainage and watch for leaf spot")

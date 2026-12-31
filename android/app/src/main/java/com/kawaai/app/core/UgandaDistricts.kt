@@ -15,7 +15,6 @@ object UgandaDistricts {
         "Budaka",
         "Bududa",
         "Bugiri",
-        "Bugisu",
         "Bugweri",
         "Buhweju",
         "Buikwe",
@@ -34,7 +33,6 @@ object UgandaDistricts {
         "Buvuma",
         "Buyende",
         "Dokolo",
-        "Fort Portal",
         "Gomba",
         "Gulu",
         "Hoima",
@@ -87,10 +85,8 @@ object UgandaDistricts {
         "Lira",
         "Luuka",
         "Luweero",
-        "Luwero",
         "Lwengo",
         "Lyantonde",
-        "Madi Okollo",
         "Madi-Okollo",
         "Manafwa",
         "Maracha",
@@ -142,7 +138,6 @@ object UgandaDistricts {
         "Wakiso",
         "Yumbe",
         "Zombo",
-        "Other",
     )
 
     fun matches(query: String): List<String> {

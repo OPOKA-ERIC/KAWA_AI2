@@ -29,16 +29,13 @@ class WeatherRepositoryImpl @Inject constructor(
 ) : WeatherRepository {
 
     companion object {
-        private const val DEFAULT_LAT = 0.3476
-        private const val DEFAULT_LON = 32.5825
-
         private val coordinates = mapOf(
             "Mbale" to (1.0771 to 34.1750),
             "Bugisu" to (1.0771 to 34.1750),
             "Kasese" to (0.1833 to 30.0833),
             "Mbarara" to (-0.6072 to 30.6545),
             "Masaka" to (-0.3333 to 31.7333),
-            "Luwero" to (0.8492 to 32.4731),
+            "Luweero" to (0.8492 to 32.4731),
             "Mukono" to (0.3533 to 32.7553),
             "Kabale" to (-1.2486 to 29.9899),
             "Rukungiri" to (-0.7944 to 29.9333),
@@ -71,10 +68,36 @@ class WeatherRepositoryImpl @Inject constructor(
     override fun getWeather(district: String): Flow<WeatherBundle?> =
         weatherCacheDao.get(district).map { it?.toBundle() }
 
+    /** Districts looked up online once, then kept for this app session. */
+    private val resolvedCoordinates = java.util.concurrent.ConcurrentHashMap<String, Pair<Double, Double>>()
+
+    /**
+     * Coordinates for a district: built-in table first, then a cached lookup,
+     * then a one-off Open-Meteo geocoding lookup limited to Uganda.
+     * Returns null when the district cannot be placed, so we never show another place's weather.
+     */
+    private fun resolveCoordinates(district: String): Pair<Double, Double>? {
+        coordinates[district]?.let { return it }
+        resolvedCoordinates[district]?.let { return it }
+        val name = java.net.URLEncoder.encode(district.trim(), "UTF-8")
+        val json = runCatching {
+            WeatherHttp.getJson(
+                java.net.URL("https://geocoding-api.open-meteo.com/v1/search?name=$name&count=1&country=UG&format=json")
+            )
+        }.getOrNull() ?: return null
+        val place = json.optJSONArray("results")?.optJSONObject(0) ?: return null
+        if (!place.optString("country_code").equals("UG", ignoreCase = true)) return null
+        val point = place.optDouble("latitude", Double.NaN) to place.optDouble("longitude", Double.NaN)
+        if (point.first.isNaN() || point.second.isNaN()) return null
+        resolvedCoordinates[district] = point
+        return point
+    }
+
     override suspend fun refreshWeather(district: String): Result<WeatherBundle> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val (lat, lon) = coordinates[district] ?: (DEFAULT_LAT to DEFAULT_LON)
+                val (lat, lon) = resolveCoordinates(district)
+                    ?: error("Could not find the location of $district. Check the district name on your Profile screen.")
                 val bundles = supervisorScope {
                     sources.map { source ->
                         async { runCatching { source.fetch(district, lat, lon) } }
