@@ -298,4 +298,5 @@
     <string name="online_consent_body">When you are online, we can send the leaf photo to KawaAI\'s server for a second opinion. The photo is used only to classify the leaf and is not stored on the server. You can change this later. Without it, scans use the phone only.</string>
     <string name="online_consent_yes">Yes, check online</string>
     <string name="online_consent_no">No, phone only</string>
+    <string name="landing_subtitle">Spot coffee leaf disease early and get treatment advice, even without internet.</string>
 </resources>

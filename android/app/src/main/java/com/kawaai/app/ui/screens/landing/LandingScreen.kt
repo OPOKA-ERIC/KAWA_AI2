@@ -1,5 +1,8 @@
 package com.kawaai.app.ui.screens.landing
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,8 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kawaai.app.R
 import com.kawaai.app.core.i18n.AppLocale
-import com.kawaai.app.ui.components.KawaLogo
-import com.kawaai.app.ui.components.KawaOutlinedButton
 import com.kawaai.app.ui.components.KawaPrimaryButton
 import com.kawaai.app.ui.theme.*
 
@@ -44,10 +45,12 @@ fun LandingScreen(
 ) {
     var langSheetOpen by remember { mutableStateOf(showLanguageSheet) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // ── Full-bleed hero photo ─────────────────────────────────────────
+        // Full-bleed hero photo
         Image(
             painter = painterResource(R.drawable.hero_coffee_farm),
             contentDescription = null,
@@ -55,23 +58,25 @@ fun LandingScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // Dark-green gradient overlay — top 60% of screen
+        // Deep green wash from the top, so the badge and headline read clearly
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.65f)
+                .fillMaxHeight(0.7f)
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            KawaGreenDeep.copy(alpha = 0.82f),
-                            KawaGreenDeep.copy(alpha = 0.55f),
+                            KawaGreenDeep.copy(alpha = 0.88f),
+                            KawaGreenDeep.copy(alpha = 0.6f),
                             Color.Transparent,
                         )
                     )
                 )
         )
 
-        // ── Top bar: logo left, globe+language right ──────────────────────
+        // Foreground stack: top bar, headline, then the bottom card at the very bottom
+        Column(modifier = Modifier.fillMaxSize()) {
+        // Top bar: logo badge on the left, language pill on the right
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -79,18 +84,39 @@ fun LandingScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KawaLogo(size = 22.dp, light = true)
-            Spacer(Modifier.weight(1f))
-            // Globe + current language chip
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color.White.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(14.dp),
+                color = CardWhite.copy(alpha = 0.95f),
+                shadowElevation = 2.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.kawa_emblem),
+                        contentDescription = stringResource(R.string.logo_desc),
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Text(
+                        "KawaAI",
+                        color = KawaGreenDark,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.White.copy(alpha = 0.2f),
                 modifier = Modifier.clickable { langSheetOpen = true },
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(Icons.Outlined.Language, null, tint = Color.White, modifier = Modifier.size(16.dp))
                     Text(
@@ -103,43 +129,54 @@ fun LandingScreen(
             }
         }
 
-        // ── Headline — lower third of photo area ─────────────────────────
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.52f),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            Text(
-                stringResource(R.string.landing_headline),
-                modifier = Modifier.padding(start = 20.dp, end = 60.dp, bottom = 24.dp),
-                color = Color.White,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 36.sp,
-            )
-        }
-
-        // ── Bottom sheet card — anchored to bottom, no empty gap ─────────
+        // Headline block, above the bottom card
+        Spacer(Modifier.weight(1f))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomCenter),
+                .padding(start = 24.dp, end = 60.dp, bottom = 24.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(44.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(WarnIcon),
+            )
+            Spacer(Modifier.height(14.dp))
+            Text(
+                stringResource(R.string.landing_headline),
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 37.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                stringResource(R.string.landing_subtitle),
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+            )
+        }
+
+        // Bottom card, slides in on first open
+        AnimatedVisibility(
+            visible = entered,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 }),
         ) {
             Surface(
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                 color = CardWhite,
-                shadowElevation = 8.dp,
+                shadowElevation = 12.dp,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .navigationBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 24.dp),
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
                 ) {
-                    // Language choice is visible on the first screen, so farmers can pick
-                    // Luganda, Runyankole or Swahili without finding the globe menu.
                     Text(
                         stringResource(R.string.landing_language_sheet_title),
                         fontSize = 13.sp,
@@ -154,7 +191,7 @@ fun LandingScreen(
                         AppLocale.LANGUAGES.forEach { lang ->
                             val selected = lang == currentLanguage
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 color = if (selected) KawaGreen else MintSurface,
                                 modifier = Modifier
                                     .weight(1f)
@@ -172,42 +209,30 @@ fun LandingScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(20.dp))
 
-                    // 3-step row
+                    Spacer(Modifier.height(22.dp))
+
+                    // Three numbered steps
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        StepItem(
+                        StepCard(
+                            number = 1,
                             icon = Icons.Outlined.CameraAlt,
                             label = stringResource(R.string.landing_step_scan),
                             caption = stringResource(R.string.landing_step_scan_caption),
                             modifier = Modifier.weight(1f),
                         )
-                        // Divider line between steps
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 22.dp)
-                                .width(1.dp)
-                                .height(32.dp)
-                                .background(MintBorder)
-                        )
-                        StepItem(
+                        StepCard(
+                            number = 2,
                             icon = Icons.Outlined.Search,
                             label = stringResource(R.string.landing_step_diagnose),
                             caption = stringResource(R.string.landing_step_diagnose_caption),
                             modifier = Modifier.weight(1f),
                         )
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 22.dp)
-                                .width(1.dp)
-                                .height(32.dp)
-                                .background(MintBorder)
-                        )
-                        StepItem(
+                        StepCard(
+                            number = 3,
                             icon = Icons.Outlined.Healing,
                             label = stringResource(R.string.landing_step_treat),
                             caption = stringResource(R.string.landing_step_treat_caption),
@@ -219,7 +244,7 @@ fun LandingScreen(
 
                     KawaPrimaryButton(stringResource(R.string.landing_get_started), onGetStarted)
 
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(4.dp))
 
                     TextButton(
                         onClick = onLogin,
@@ -233,8 +258,6 @@ fun LandingScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(4.dp))
-
                     Text(
                         stringResource(R.string.landing_footer),
                         modifier = Modifier.fillMaxWidth(),
@@ -245,9 +268,10 @@ fun LandingScreen(
                 }
             }
         }
+        }
     }
 
-    // ── Language bottom sheet ─────────────────────────────────────────────
+    // Language bottom sheet
     if (langSheetOpen) {
         ModalBottomSheet(
             onDismissRequest = { langSheetOpen = false },
@@ -313,39 +337,45 @@ private fun languageNameRes(language: String): Int = when (language) {
 }
 
 @Composable
-private fun StepItem(
+private fun StepCard(
+    number: Int,
     icon: ImageVector,
     label: String,
     caption: String,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(horizontal = 4.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(MintSurface)
+            .padding(horizontal = 10.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size(30.dp)
                 .clip(CircleShape)
-                .background(MintSurface),
+                .background(KawaGreen),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = KawaGreen, modifier = Modifier.size(28.dp))
+            Text("$number", color = CardWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
+        Icon(icon, null, tint = KawaGreen, modifier = Modifier.size(26.dp))
         Text(
             label,
-            fontSize = 15.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
+            maxLines = 2,
         )
         Text(
             caption,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 16.sp,
+            lineHeight = 15.sp,
         )
     }
 }
