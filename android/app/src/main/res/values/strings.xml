@@ -174,7 +174,7 @@
     <string name="scan_examples">Examples</string>
     <string name="scan_good_rule">Clear, well-lit, leaf fills frame</string>
     <string name="scan_bad_rule">Blurry, dark, or too far away</string>
-    <string name="scan_privacy_note">Photos stay on your phone.</string>
+    <string name="scan_privacy_note">Scanning runs on your phone. With your permission, leaf photos and scan details may be sent to KawaAI for a second opinion and research.</string>
 
     <!-- Diagnosis additions -->
     <string name="diagnosis_title">Diagnosis Result</string>
@@ -240,7 +240,7 @@
     <string name="offline_weather_none">No forecast saved yet</string>
     <string name="offline_clear_title">Clear scan history?</string>
     <string name="offline_clear_body">All saved photos and results will be deleted from this phone.</string>
-    <string name="offline_note">KawaAI runs fully offline after the first weather refresh. Nothing is uploaded.</string>
+    <string name="offline_note">KawaAI scans work offline. When you are connected, account details and scan results are synced to KawaAI to improve diagnosis.</string>
 
     <!-- Help -->
     <string name="help_title">Help / FAQ</string>
@@ -249,11 +249,11 @@
     <string name="help_q2">Why is the result inconclusive?</string>
     <string name="help_a2">A low confidence score means the photo may be blurry, too dark, or not a coffee leaf. Retake the photo in good light with the leaf filling the frame.</string>
     <string name="help_q3">Does it work without internet?</string>
-    <string name="help_a3">Yes. Scanning, history, treatments, and saved weather work offline. Internet is only needed to refresh the weather forecast.</string>
+    <string name="help_a3">Yes. Scanning, history, treatments, and saved weather work offline. Internet is needed to refresh the weather forecast and to sync your account and scan results.</string>
     <string name="help_q4">Is this a replacement for an agronomist?</string>
     <string name="help_a4">No. Use the result as early guidance and confirm serious outbreaks with your district coffee extension officer before spending money on chemicals.</string>
     <string name="help_q5">Where do my photos go?</string>
-    <string name="help_a5">Photos stay in this app\'s private storage on your phone. KawaAI does not upload them.</string>
+    <string name="help_a5">Photos are stored privately on your phone. If you allow online checks, a leaf photo is sent to KawaAI\'s server for a second opinion and is not stored there. Your account details and scan results are synced to KawaAI\'s server.</string>
 
     <!-- Advice (localized rules engine) -->
     <string name="advice_mulch_later_title">Mulch on %1$s</string>

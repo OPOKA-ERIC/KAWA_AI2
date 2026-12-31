@@ -16,14 +16,14 @@ val localProps = Properties().apply {
 
 android {
     namespace = "com.kawaai.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kawaai.app"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.1"
 
         // Online second opinion (app route). Values come from android/local.properties,
         // which is git-ignored. Leave them out to build an offline-only app.
@@ -31,10 +31,25 @@ android {
         buildConfigField("String", "APP_TOKEN", "\"${localProps.getProperty("kawaai.appToken", "")}\"")
     }
 
+    signingConfigs {
+        create("upload") {
+            val storeFileProp = localProps.getProperty("kawaai.storeFile", "")
+            if (storeFileProp.isNotBlank()) {
+                storeFile = file(storeFileProp)
+                storePassword = localProps.getProperty("kawaai.storePassword", "")
+                keyAlias = localProps.getProperty("kawaai.keyAlias", "")
+                keyPassword = localProps.getProperty("kawaai.keyPassword", "")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (localProps.getProperty("kawaai.storeFile", "").isNotBlank()) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
         }
     }
     compileOptions {

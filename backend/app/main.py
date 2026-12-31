@@ -294,6 +294,10 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
     def developer_portal():
         return FileResponse(STATIC_DIR / "portal.html", headers={"Cache-Control": "no-cache"})
 
+    @app.get("/privacy", include_in_schema=False)
+    def privacy_policy():
+        return FileResponse(STATIC_DIR / "privacy.html")
+
     @app.get("/v1/health", tags=["system"])
     def health():
         return {
