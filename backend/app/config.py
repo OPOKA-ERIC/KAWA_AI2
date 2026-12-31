@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     # "https://portal.partner.example,https://app.partner.example". Empty = none.
     allowed_origins: str = ""
 
+    # Admin dashboard (/admin). Disabled until ADMIN_PASSWORD is set.
+    admin_password: str = ""
+    admin_session_hours: int = 12
+
     @property
     def origins_list(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]

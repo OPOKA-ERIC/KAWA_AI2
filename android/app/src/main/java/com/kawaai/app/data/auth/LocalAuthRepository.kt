@@ -134,7 +134,7 @@ class LocalAuthRepository @Inject constructor(
         coffeeVariety = coffeeVariety,
     )
 
-    private suspend fun syncOnline(block: () -> Unit) = withContext(Dispatchers.IO) {
+    private suspend fun syncOnline(block: suspend () -> Unit) = withContext(Dispatchers.IO) {
         if (!appSync.isConfigured() || !isOnline()) return@withContext
         runCatching { block() }
     }

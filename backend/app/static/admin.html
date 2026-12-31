@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KawaAI Admin · Traction Dashboard</title>
+<style>
+  :root {
+    --green: #1F3D2B; --green-2: #2E5B40; --green-3: #3f7d58; --gold: #F2A900;
+    --ink: #1d2420; --muted: #66736b; --line: #e2e7e2; --bg: #f4f6f2; --card: #ffffff;
+    --bad: #C62828; --ok: #2E7D32; --blue: #1565C0; --amber: #B26A00;
+    --shadow: 0 1px 3px rgba(20,40,25,.06), 0 6px 18px rgba(20,40,25,.04);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5; }
+  h1, h2, h3 { color: var(--green); margin: 0; line-height: 1.25; }
+  h2 { font-size: 20px; } h3 { font-size: 15px; }
+  .muted { color: var(--muted); }
+
+  /* login */
+  #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .login-head { background: var(--green); color: #fff; padding: 26px 28px; border-bottom: 3px solid var(--gold); }
+  .login-head .brand { font-weight: 700; font-size: 21px; }
+  .login-head small { display: block; opacity: .8; font-size: 12px; margin-top: 3px; }
+  .login-body { padding: 26px 28px 28px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #c9d2ca; border-radius: 7px; font: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #cfe3d3; border-color: var(--green-2); }
+  .btn { background: var(--green); color: #fff; border: 1px solid var(--green); padding: 9px 16px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--green-2); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--green); }
+  .btn.ghost:hover { background: #f0f5f1; }
+  .btn.danger { background: #fff; color: var(--bad); border-color: var(--bad); }
+  .btn.danger:hover { background: #fdecea; }
+  .btn.sm { padding: 5px 11px; font-size: 12px; }
+  .msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .msg.err { color: var(--bad); } .msg.ok { color: var(--ok); }
+
+  /* shell */
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--green); color: #fff; border-bottom: 3px solid var(--gold);
+    display: flex; align-items: center; gap: 14px; padding: 11px 24px; flex-wrap: wrap; }
+  .topbar .brand { font-weight: 700; font-size: 18px; }
+  .topbar .brand small { display: block; font-weight: 400; font-size: 11px; opacity: .8; }
+  .topbar .spacer { flex: 1; }
+  .topbar button { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.22); padding: 6px 12px; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer; }
+  .topbar button:hover { background: rgba(255,255,255,.24); }
+  .topbar a { color: #fff; font-size: 13px; text-decoration: none; opacity: .9; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 22px 24px 70px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tabs button { background: none; border: 0; padding: 8px 16px; font: inherit; font-weight: 600; color: var(--muted); border-radius: 7px; cursor: pointer; }
+  .tabs button.on { background: #e3ede5; color: var(--green); }
+  .tabs button:hover { background: #eef3ee; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px 17px; box-shadow: var(--shadow); }
+  .kpi .v { font-size: 28px; font-weight: 700; color: var(--green); }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-top: 2px; }
+  .kpi .sub { font-size: 11px; color: var(--green-3); margin-top: 4px; }
+
+  .grid { display: grid; gap: 16px; margin-bottom: 18px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .card h3 { margin-bottom: 2px; }
+  .card .hint { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-head h3 { margin: 0; }
+
+  /* charts */
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; }
+  .hb { display: grid; grid-template-columns: 130px 1fr 42px; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; }
+  .hb .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  .hb .track { background: #edf1ed; border-radius: 5px; height: 18px; overflow: hidden; }
+  .hb .fill { height: 100%; background: var(--green-3); border-radius: 5px; }
+  .hb .num { text-align: right; font-weight: 600; color: var(--green); }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .chip.HIGH { background: #e3f4e6; color: var(--ok); }
+  .chip.MODERATE { background: #fff3d6; color: var(--amber); }
+  .chip.INCONCLUSIVE { background: #f3e5e5; color: var(--bad); }
+
+  /* tables */
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tools input, .tools select { width: auto; flex: 1; min-width: 160px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; white-space: nowrap; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); background: #fafbf9; cursor: pointer; user-select: none; }
+  th:hover { color: var(--green); }
+  tbody tr:hover { background: #f9fbf8; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+  /* drawer */
+  #drawer { position: fixed; inset: 0; z-index: 40; background: rgba(15,30,20,.42); display: flex; justify-content: flex-end; }
+  .panel { width: min(620px, 100%); height: 100%; background: #fff; overflow-y: auto; padding: 22px 24px 60px; box-shadow: -8px 0 30px rgba(0,0,0,.14); }
+  .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .kv .item { background: #f7f9f6; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; }
+  .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .kv .v { font-weight: 600; color: var(--ink); word-break: break-word; }
+  .subhead { margin: 20px 0 8px; font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .5px; }
+  .timeline { border-left: 2px solid var(--line); margin-left: 6px; padding-left: 16px; }
+  .timeline .ev { position: relative; padding: 6px 0; font-size: 13px; }
+  .timeline .ev::before { content: ""; position: absolute; left: -22px; top: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--green-3); }
+  .scan-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .scan-item .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .scan-item .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .backdrop-msg { position: fixed; bottom: 22px; right: 22px; z-index: 60; background: var(--green); color: #fff; padding: 10px 16px; border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="brand">KawaAI Admin</div>
+      <small>Traction &amp; user management dashboard</small>
+    </div>
+    <form class="login-body" id="loginForm">
+      <label for="pw">Admin password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
+      <button class="btn" style="width:100%;margin-top:16px" type="submit">Sign in</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">KawaAI Admin<small>Traction &amp; user management</small></div>
+    <div class="spacer"></div>
+    <a href="/portal" target="_blank">Developer portal</a>
+    <button id="refreshBtn">Refresh</button>
+    <button id="logoutBtn">Sign out</button>
+  </header>
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="scans">Scans</button>
+      <button data-tab="events">Events</button>
+    </div>
+
+    <section id="tab-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid">
+        <div class="card">
+          <h3>Activity over the last 30 days</h3>
+          <div class="hint">Daily registrations, scans, and app events</div>
+          <div id="activityChart"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#2E5B40"></i>Registrations</span>
+            <span><i class="dot" style="background:#F2A900"></i>Scans</span>
+            <span><i class="dot" style="background:#1565C0"></i>Events</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Farmers by district</h3>
+          <div class="hint">Where your users are located</div>
+          <div id="districtChart"></div>
+        </div>
+        <div class="card">
+          <h3>Detected conditions</h3>
+          <div class="hint">Breakdown of scan diagnoses</div>
+          <div id="conditionChart"></div>
+        </div>
+        <div class="card">
+          <h3>Events by type</h3>
+          <div class="hint">App engagement &amp; audit trail</div>
+          <div id="eventChart"></div>
+        </div>
+        <div class="card">
+          <h3>Confidence bands</h3>
+          <div class="hint">Scan result quality</div>
+          <div id="bandChart"></div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Recent scans</h3>
+          <div class="hint">Latest diagnoses synced from the app</div>
+          <div class="table-wrap" id="recentScans"></div>
+        </div>
+        <div class="card">
+          <h3>Recent activity</h3>
+          <div class="hint">Latest app events</div>
+          <div class="table-wrap" id="recentEvents"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-users" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>All app users</h3><div class="hint" id="usersCount" style="margin:0"></div></div>
+          <a class="btn ghost sm" href="/v1/admin/export/users.csv" id="exportBtn">Export CSV</a>
+        </div>
+        <div class="tools">
+          <input id="userSearch" placeholder="Search name, phone, district, id...">
+          <select id="districtFilter"><option value="">All districts</option></select>
+        </div>
+        <div class="table-wrap" id="usersTable"></div>
+      </div>
+    </section>
+
+    <section id="tab-scans" hidden>
+      <div class="card">
+        <div class="card-head"><div><h3>All scans</h3><div class="hint" style="margin:0">Diagnosis records synced from the app</div></div></div>
+        <div class="table-wrap" id="scansTable"></div>
+      </div>
+    </section>
+
+    <section id="tab-events" hidden>
+      <div class="card">
+        <div class="card-head"><div><h3>All events</h3><div class="hint" style="margin:0">Audit log of app activity</div></div></div>
+        <div class="table-wrap" id="eventsTable"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="drawer" hidden>
+  <div class="panel" id="drawerPanel"></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmtDate = (v) => v ? new Date(v).toLocaleString(undefined, {year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+const fmtDay = (v) => v ? new Date(v + "T00:00:00").toLocaleDateString(undefined, {month:"short",day:"numeric"}) : v;
+
+let state = { overview: null, users: [], scans: [], events: [], sortKey: "created_at", sortDir: -1 };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (r.status === 401 || r.status === 403) { showApp(false); throw new Error(data.error?.message || "Session expired"); }
+  if (!r.ok) throw new Error(data.error?.message || `Request failed (${r.status})`);
+  return data;
+}
+
+function toast(text) {
+  const el = document.createElement("div");
+  el.className = "backdrop-msg"; el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function showApp(on) {
+  $("#login").hidden = on;
+  $("#app").hidden = !on;
+  if (!on) $("#loginMsg").textContent = "";
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#loginMsg").textContent = "";
+  try {
+    await api("/v1/admin/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({password: $("#pw").value}) });
+    $("#pw").value = "";
+    await loadAll();
+  } catch (err) { $("#loginMsg").className = "msg err"; $("#loginMsg").textContent = err.message; }
+});
+
+$("#logoutBtn").addEventListener("click", async () => {
+  await api("/v1/admin/logout", { method: "POST" }).catch(() => {});
+  showApp(false);
+});
+$("#refreshBtn").addEventListener("click", () => loadAll().then(() => toast("Refreshed")));
+
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["overview","users","scans","events"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+});
+
+async function loadAll() {
+  const [overview, users, scans, events] = await Promise.all([
+    api("/v1/admin/overview"),
+    api("/v1/admin/users?limit=500"),
+    api("/v1/admin/scans"),
+    api("/v1/admin/events"),
+  ]);
+  state.overview = overview;
+  state.users = users.users;
+  state.scans = scans.scans;
+  state.events = events.events;
+  showApp(true);
+  renderOverview();
+  renderUsers();
+  renderScans();
+  renderEvents();
+}
+
+function hbars(el, rows, color = "#3f7d58") {
+  if (!rows.length) { el.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const max = Math.max(...rows.map(r => r.count), 1);
+  el.innerHTML = rows.slice(0, 8).map(r => `
+    <div class="hb">
+      <div class="name" title="${esc(r.name)}">${esc(r.name)}</div>
+      <div class="track"><div class="fill" style="width:${(r.count / max * 100).toFixed(1)}%;background:${color}"></div></div>
+      <div class="num">${r.count}</div>
+    </div>`).join("");
+}
+
+function lineChart(daily) {
+  const W = 760, H = 230, pad = {l: 34, r: 12, t: 14, b: 28};
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const max = Math.max(1, ...daily.flatMap(d => [d.registrations, d.scans, d.events]));
+  const step = iw / Math.max(1, daily.length - 1);
+  const x = i => pad.l + i * step;
+  const y = v => pad.t + ih - (v / max) * ih;
+  const series = [
+    {k: "registrations", c: "#2E5B40"},
+    {k: "scans", c: "#F2A900"},
+    {k: "events", c: "#1565C0"},
+  ];
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + ih * i / 4, val = Math.round(max * (4 - i) / 4);
+    grid += `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" stroke="#e8ede8"/>
+             <text x="${pad.l - 6}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#98a49b">${val}</text>`;
+  }
+  let paths = "";
+  for (const s of series) {
+    const pts = daily.map((d, i) => `${x(i).toFixed(1)},${y(d[s.k]).toFixed(1)}`).join(" ");
+    const area = `${pad.l},${y(0)} ${pts} ${x(daily.length - 1).toFixed(1)},${y(0)}`;
+    paths += `<polygon points="${area}" fill="${s.c}" opacity="0.09"/>
+              <polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  let labels = "";
+  [0, Math.floor(daily.length / 2), daily.length - 1].forEach(i => {
+    labels += `<text x="${x(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="#98a49b">${fmtDay(daily[i].date)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily activity chart">${grid}${paths}${labels}</svg>`;
+}
+
+function renderOverview() {
+  const o = state.overview, t = o.totals;
+  $("#kpis").innerHTML = [
+    ["Total users", t.users, `${t.districts} districts`],
+    ["Total scans", t.scans, `avg confidence ${(t.avg_confidence * 100).toFixed(0)}%`],
+    ["App events", t.events, `${t.consents} online consents`],
+    ["Farm profiles", t.farm_profiles, "synced"],
+  ].map(([l, v, sub]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="sub">${esc(sub)}</div></div>`).join("");
+
+  $("#activityChart").innerHTML = lineChart(o.daily);
+  hbars($("#districtChart"), o.by_district, "#2E5B40");
+  hbars($("#conditionChart"), o.by_condition, "#F2A900");
+  hbars($("#eventChart"), o.by_event_type, "#1565C0");
+  $("#bandChart").innerHTML = o.by_confidence_band.length
+    ? o.by_confidence_band.map(r => `<div class="hb"><div class="name">${esc(r.name)}</div><div class="track"><div class="fill" style="width:${(r.count / Math.max(1, o.totals.scans) * 100).toFixed(1)}%;background:#3f7d58"></div></div><div class="num">${r.count}</div></div>`).join("")
+    : '<div class="empty">No scans yet</div>';
+
+  $("#recentScans").innerHTML = o.recent_scans.length ? `
+    <table><thead><tr><th>Farmer</th><th>Condition</th><th>Conf.</th><th>When</th></tr></thead><tbody>
+    ${o.recent_scans.map(s => `<tr><td>${esc(s.user_name)}</td><td>${esc(s.display_name || s.predicted_class)}</td><td><span class="chip ${esc(s.confidence_band)}">${(s.confidence * 100).toFixed(0)}%</span></td><td>${fmtDate(s.created_at)}</td></tr>`).join("")}
+    </tbody></table>` : '<div class="empty">No scans yet</div>';
+
+  $("#recentEvents").innerHTML = o.recent_events.length ? `
+    <table><thead><tr><th>Event</th><th>Farmer</th><th>When</th></tr></thead><tbody>
+    ${o.recent_events.map(e => `<tr><td><code>${esc(e.event_type)}</code></td><td>${esc(e.user_name || "—")}</td><td>${fmtDate(e.created_at)}</td></tr>`).join("")}
+    </tbody></table>` : '<div class="empty">No events yet</div>';
+}
+
+function filteredUsers() {
+  let rows = state.users.slice();
+  const term = $("#userSearch").value.trim().toLowerCase();
+  const dist = $("#districtFilter").value;
+  if (term) rows = rows.filter(r => [r.full_name, r.phone, r.district, r.id].some(v => (v || "").toLowerCase().includes(term)));
+  if (dist) rows = rows.filter(r => r.district === dist);
+  const k = state.sortKey, d = state.sortDir;
+  rows.sort((a, b) => {
+    const av = a[k] ?? "", bv = b[k] ?? "";
+    return (typeof av === "number" && typeof bv === "number") ? (av - bv) * d : String(av).localeCompare(String(bv)) * d;
+  });
+  return rows;
+}
+
+function renderUsers() {
+  const districts = [...new Set(state.users.map(u => u.district).filter(Boolean))].sort();
+  const sel = $("#districtFilter");
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">All districts</option>' + districts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+  sel.value = prev;
+  const rows = filteredUsers();
+  $("#usersCount").textContent = `${rows.length} of ${state.users.length} users`;
+  if (!rows.length) { $("#usersTable").innerHTML = '<div class="empty">No users match</div>'; return; }
+  const cols = [["full_name","Name"],["phone","Phone"],["district","District"],["farm_size_acres","Acres"],["coffee_variety","Variety"],["scan_count","Scans"],["event_count","Events"],["created_at","Joined"]];
+  $("#usersTable").innerHTML = `<table><thead><tr>${cols.map(([k,l]) => `<th data-sort="${k}">${l}${state.sortKey === k ? (state.sortDir < 0 ? " ▼" : " ▲") : ""}</th>`).join("")}<th>Actions</th></tr></thead><tbody>
+    ${rows.map(u => `<tr>
+      <td><b>${esc(u.full_name || "Unnamed")}</b></td>
+      <td>${esc(u.phone)}</td>
+      <td>${esc(u.district || "—")}</td>
+      <td>${u.farm_size_acres || 0}</td>
+      <td>${esc(u.coffee_variety || "—")}</td>
+      <td>${u.scan_count}</td>
+      <td>${u.event_count}</td>
+      <td>${fmtDate(u.created_at)}</td>
+      <td><button class="btn sm ghost" data-view="${esc(u.id)}">Details</button> <button class="btn sm danger" data-del="${esc(u.id)}" data-name="${esc(u.full_name || u.phone)}">Remove</button></td>
+    </tr>`).join("")}
+  </tbody></table>`;
+}
+
+$("#userSearch").addEventListener("input", renderUsers);
+$("#districtFilter").addEventListener("change", renderUsers);
+$("#usersTable").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-sort]");
+  if (th) { const k = th.dataset.sort; state.sortDir = state.sortKey === k ? -state.sortDir : -1; state.sortKey = k; renderUsers(); return; }
+  const v = e.target.closest("button[data-view]");
+  if (v) { openUser(v.dataset.view); return; }
+  const d = e.target.closest("button[data-del]");
+  if (d) removeUser(d.dataset.del, d.dataset.name);
+});
+
+async function removeUser(id, name) {
+  if (!confirm(`Permanently remove user "${name}" and all their scans, farm profile, and events?`)) return;
+  try {
+    await api("/v1/admin/users/" + encodeURIComponent(id), { method: "DELETE" });
+    toast("Removed " + name);
+    await loadAll();
+  } catch (err) { toast("Error: " + err.message); }
+}
+
+function renderScans() {
+  const rows = state.scans;
+  if (!rows.length) { $("#scansTable").innerHTML = '<div class="empty">No scans yet</div>'; return; }
+  $("#scansTable").innerHTML = `<table><thead><tr><th>Scan ID</th><th>Farmer</th><th>Condition</th><th>Conf.</th><th>Source</th><th>When</th><th></th></tr></thead><tbody>
+    ${rows.map(s => `<tr><td><code>${esc(s.id)}</code></td><td>${esc(s.user_name)}</td><td>${esc(s.display_name || s.predicted_class)}</td>
+      <td><span class="chip ${esc(s.confidence_band)}">${(s.confidence * 100).toFixed(0)}%</span></td>
+      <td>${esc(s.source)}</td><td>${fmtDate(s.created_at)}</td>
+      <td><button class="btn sm ghost" data-view="${esc(s.user_id)}">User</button></td></tr>`).join("")}
+  </tbody></table>`;
+}
+ $("#scansTable").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-view]"); if (b) openUser(b.dataset.view);
+});
+
+function renderEvents() {
+  const rows = state.events;
+  if (!rows.length) { $("#eventsTable").innerHTML = '<div class="empty">No events yet</div>'; return; }
+  $("#eventsTable").innerHTML = `<table><thead><tr><th>Event</th><th>Farmer</th><th>When</th><th></th></tr></thead><tbody>
+    ${rows.map(e => `<tr><td><code>${esc(e.event_type)}</code></td><td>${esc(e.user_name || "—")}</td><td>${fmtDate(e.created_at)}</td>
+      <td>${e.user_id ? `<button class="btn sm ghost" data-view="${esc(e.user_id)}">User</button>` : ""}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+$("#eventsTable").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-view]"); if (b) openUser(b.dataset.view);
+});
+
+async function openUser(id) {
+  try {
+    const d = await api("/v1/admin/users/" + encodeURIComponent(id));
+    const u = d.user;
+    $("#drawerPanel").innerHTML = `
+      <div class="panel-head">
+        <div><h2>${esc(u.full_name || "Unnamed user")}</h2><div class="muted">${esc(u.phone)} · ${esc(u.district || "No district")}</div></div>
+        <button class="btn ghost sm" id="closeDrawer">Close</button>
+      </div>
+      <div class="kv">
+        <div class="item"><div class="k">User ID</div><div class="v">${esc(u.id)}</div></div>
+        <div class="item"><div class="k">Phone</div><div class="v">${esc(u.phone)}</div></div>
+        <div class="item"><div class="k">District</div><div class="v">${esc(u.district || "—")}</div></div>
+        <div class="item"><div class="k">Farm size</div><div class="v">${u.farm_size_acres || 0} acres</div></div>
+        <div class="item"><div class="k">Coffee variety</div><div class="v">${esc(u.coffee_variety || "—")}</div></div>
+        <div class="item"><div class="k">Crop stage</div><div class="v">${esc(u.crop_stage || "—")}</div></div>
+        <div class="item"><div class="k">Language</div><div class="v">${esc(u.language)}</div></div>
+        <div class="item"><div class="k">Alerts</div><div class="v">${u.alerts_enabled ? "Enabled" : "Off"}</div></div>
+        <div class="item"><div class="k">Joined</div><div class="v">${fmtDate(u.created_at)}</div></div>
+        <div class="item"><div class="k">Last seen</div><div class="v">${fmtDate(u.last_seen_at)}</div></div>
+      </div>
+      <button class="btn danger sm" id="drawerDelete">Remove user</button>
+      <div class="subhead">Scans (${d.scans.length})</div>
+      ${d.scans.length ? d.scans.map(s => `<div class="scan-item">
+        <div class="top"><b>${esc(s.display_name || s.predicted_class)}</b><span class="chip ${esc(s.confidence_band)}">${(s.confidence * 100).toFixed(0)}%</span></div>
+        <div class="meta">${fmtDate(s.created_at)} · ${esc(s.source)} · ${esc(s.crop_stage || "no stage")}</div>
+        ${s.explanation ? `<div class="meta" style="white-space:normal;margin-top:6px">${esc(s.explanation)}</div>` : ""}
+      </div>`).join("") : '<div class="muted">No scans</div>'}
+      <div class="subhead">Events (${d.events.length})</div>
+      <div class="timeline">${d.events.length ? d.events.map(e => `<div class="ev"><code>${esc(e.event_type)}</code> <span class="muted">${fmtDate(e.created_at)}</span></div>`).join("") : '<div class="muted">No events</div>'}</div>
+    `;
+    $("#drawer").hidden = false;
+    $("#closeDrawer").onclick = () => $("#drawer").hidden = true;
+    $("#drawerDelete").onclick = () => { $("#drawer").hidden = true; removeUser(u.id, u.full_name || u.phone); };
+  } catch (err) { toast("Error: " + err.message); }
+}
+$("#drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") $("#drawer").hidden = true; });
+
+(async () => {
+  try { await api("/v1/admin/me"); await loadAll(); }
+  catch { showApp(false); }
+})();
+</script>
+</body>
+</html>

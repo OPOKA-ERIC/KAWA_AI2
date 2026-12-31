@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import csv
+import hashlib
 import hmac
-
+import io
 import re
 import threading
 import uuid
@@ -13,7 +15,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, File, Form, Header, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -49,6 +51,7 @@ from app.security import (
 STATIC_DIR = Path(__file__).parent / "static"
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png"}
 SESSION_COOKIE = "kawa_session"
+ADMIN_COOKIE = "kawa_admin_session"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -142,6 +145,10 @@ class FeedbackIn(BaseModel):
         default=False,
         description="True only if the farmer agreed to their image being used to improve KawaAI.",
     )
+
+
+class AdminLoginIn(BaseModel):
+    password: str = Field(min_length=1, max_length=256)
 
 
 def create_app(settings: Settings | None = None, classifier: Classifier | None = None) -> FastAPI:
@@ -734,6 +741,285 @@ def create_app(settings: Settings | None = None, classifier: Classifier | None =
         session.add(AppEvent(user_id=body.user_id, event_type=body.event_type, payload=body.payload))
         session.commit()
         return {"ok": True}
+
+    # ---------- admin dashboard ----------
+
+    def _admin_enabled() -> bool:
+        return bool(settings.admin_password)
+
+    def _admin_token() -> str:
+        exp = int((datetime.now(timezone.utc) + timedelta(hours=settings.admin_session_hours)).timestamp())
+        sig = hmac.new(settings.admin_password.encode(), str(exp).encode(), hashlib.sha256).hexdigest()
+        return f"{exp}.{sig}"
+
+    def get_admin(request: Request) -> None:
+        if not _admin_enabled():
+            raise ApiError(503, "admin_disabled", "The admin dashboard is not configured.")
+        raw = request.cookies.get(ADMIN_COOKIE, "")
+        parts = raw.split(".", 1)
+        if len(parts) != 2:
+            raise ApiError(401, "not_signed_in", "Sign in to the admin dashboard.")
+        exp_s, sig = parts
+        expected = hmac.new(settings.admin_password.encode(), exp_s.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected):
+            raise ApiError(401, "not_signed_in", "Invalid admin session.")
+        try:
+            exp = int(exp_s)
+        except ValueError:
+            raise ApiError(401, "not_signed_in", "Invalid admin session.")
+        if exp <= int(datetime.now(timezone.utc).timestamp()):
+            raise ApiError(401, "session_expired", "Your admin session has expired. Sign in again.")
+
+    @app.get("/admin", include_in_schema=False)
+    def admin_page():
+        return FileResponse(STATIC_DIR / "admin.html", headers={"Cache-Control": "no-cache"})
+
+    @app.post("/v1/admin/login", tags=["admin"])
+    def admin_login(body: AdminLoginIn, response: Response):
+        if not _admin_enabled():
+            raise ApiError(503, "admin_disabled", "The admin dashboard is not configured.")
+        if not hmac.compare_digest(body.password, settings.admin_password):
+            raise ApiError(401, "invalid_credentials", "Incorrect admin password.")
+        response.set_cookie(
+            ADMIN_COOKIE,
+            _admin_token(),
+            max_age=settings.admin_session_hours * 3600,
+            httponly=True,
+            samesite="lax",
+            secure=settings.cookie_secure,
+            path="/",
+        )
+        return {"ok": True}
+
+    @app.post("/v1/admin/logout", tags=["admin"])
+    def admin_logout(response: Response):
+        response.delete_cookie(ADMIN_COOKIE, path="/")
+        return {"ok": True}
+
+    @app.get("/v1/admin/me", tags=["admin"])
+    def admin_me(_: None = Depends(get_admin)):
+        return {"ok": True}
+
+    def _user_view(u: AppUser, profile: FarmProfileRow | None, scans: int, events: int) -> dict:
+        return {
+            "id": u.id,
+            "phone": u.phone,
+            "full_name": u.full_name,
+            "district": u.district,
+            "farm_size_acres": u.farm_size_acres,
+            "coffee_variety": u.coffee_variety,
+            "language": u.language,
+            "created_at": u.created_at,
+            "updated_at": u.updated_at,
+            "last_seen_at": u.last_seen_at,
+            "scan_count": scans,
+            "event_count": events,
+            "crop_stage": profile.crop_stage if profile else "",
+            "alerts_enabled": profile.alerts_enabled if profile else True,
+        }
+
+    @app.get("/v1/admin/overview", tags=["admin"])
+    def admin_overview(_: None = Depends(get_admin), session: Session = Depends(get_session)):
+        users = session.scalars(select(AppUser)).all()
+        profiles = session.scalars(select(FarmProfileRow)).all()
+        scans = session.scalars(select(ScanRecord).order_by(ScanRecord.created_at.desc())).all()
+        events = session.scalars(select(AppEvent).order_by(AppEvent.created_at.desc())).all()
+        user_names = {u.id: u.full_name or u.phone for u in users}
+
+        days = 30
+        today = datetime.now(timezone.utc).date()
+        startup = today - timedelta(days=days - 1)
+        daily = [{"date": (startup + timedelta(days=i)).isoformat(), "registrations": 0, "scans": 0, "events": 0}
+                 for i in range(days)]
+        idx = {d["date"]: d for d in daily}
+
+        def bucket(dt: datetime) -> str:
+            day = _as_utc(dt).date()
+            return day.isoformat() if day >= startup and day <= today else ""
+
+        for u in users:
+            key = bucket(u.created_at)
+            if key:
+                idx[key]["registrations"] += 1
+        for s in scans:
+            key = bucket(s.created_at)
+            if key:
+                idx[key]["scans"] += 1
+        for e in events:
+            key = bucket(e.created_at)
+            if key:
+                idx[key]["events"] += 1
+
+        def tally(rows, key_fn):
+            counts: dict[str, int] = {}
+            for r in rows:
+                k = key_fn(r) or "Unknown"
+                counts[k] = counts.get(k, 0) + 1
+            return [{"name": k, "count": v} for k, v in sorted(counts.items(), key=lambda kv: -kv[1])]
+
+        return {
+            "totals": {
+                "users": len(users),
+                "farm_profiles": len(profiles),
+                "scans": len(scans),
+                "events": len(events),
+                "districts": len({u.district for u in users if u.district}),
+                "consents": sum(1 for e in events if e.event_type == "online_consent"),
+                "avg_confidence": round(sum(s.confidence for s in scans) / len(scans), 4) if scans else 0.0,
+            },
+            "daily": daily,
+            "by_district": tally(users, lambda u: u.district),
+            "by_condition": tally(scans, lambda s: s.display_name or s.predicted_class),
+            "by_confidence_band": tally(scans, lambda s: s.confidence_band),
+            "by_event_type": tally(events, lambda e: e.event_type),
+            "recent_scans": [
+                {
+                    "id": s.id, "user_id": s.user_id,
+                    "user_name": user_names.get(s.user_id, s.user_id),
+                    "predicted_class": s.predicted_class,
+                    "display_name": s.display_name,
+                    "confidence": round(s.confidence, 4),
+                    "confidence_band": s.confidence_band,
+                    "source": s.source, "created_at": s.created_at,
+                }
+                for s in scans[:12]
+            ],
+            "recent_events": [
+                {
+                    "id": e.id, "user_id": e.user_id,
+                    "user_name": user_names.get(e.user_id or "", "") if e.user_id else "",
+                    "event_type": e.event_type, "payload": e.payload, "created_at": e.created_at,
+                }
+                for e in events[:15]
+            ],
+        }
+
+    @app.get("/v1/admin/users", tags=["admin"])
+    def admin_users(
+        q: str = "",
+        district: str = "",
+        limit: int = 100,
+        offset: int = 0,
+        _: None = Depends(get_admin),
+        session: Session = Depends(get_session),
+    ):
+        users = session.scalars(select(AppUser).order_by(AppUser.created_at.desc())).all()
+        profiles = {p.user_id: p for p in session.scalars(select(FarmProfileRow)).all()}
+        scan_counts: dict[str, int] = {}
+        for uid, n in session.execute(select(ScanRecord.user_id, func.count(ScanRecord.id)).group_by(ScanRecord.user_id)).all():
+            scan_counts[uid] = n
+        event_counts: dict[str, int] = {}
+        for uid, n in session.execute(select(AppEvent.user_id, func.count(AppEvent.id)).group_by(AppEvent.user_id)).all():
+            if uid:
+                event_counts[uid] = n
+        term = q.strip().lower()
+        rows = [
+            _user_view(u, profiles.get(u.id), scan_counts.get(u.id, 0), event_counts.get(u.id, 0))
+            for u in users
+        ]
+        if term:
+            rows = [r for r in rows if term in (r["full_name"] or "").lower() or term in r["phone"].lower()
+                    or term in r["district"].lower() or term in r["id"].lower()]
+        if district.strip():
+            rows = [r for r in rows if r["district"].lower() == district.strip().lower()]
+        return {"total": len(rows), "users": rows[offset:offset + max(1, min(limit, 500))]}
+
+    @app.get("/v1/admin/users/{user_id}", tags=["admin"])
+    def admin_user_detail(user_id: str, _: None = Depends(get_admin), session: Session = Depends(get_session)):
+        u = session.get(AppUser, user_id)
+        if u is None:
+            raise ApiError(404, "not_found", "No user with that id.")
+        profile = session.get(FarmProfileRow, user_id)
+        scans = session.scalars(
+            select(ScanRecord).where(ScanRecord.user_id == user_id).order_by(ScanRecord.created_at.desc())
+        ).all()
+        events = session.scalars(
+            select(AppEvent).where(AppEvent.user_id == user_id).order_by(AppEvent.created_at.desc())
+        ).all()
+        return {
+            "user": _user_view(u, profile, len(scans), len(events)),
+            "scans": [
+                {
+                    "id": s.id, "predicted_class": s.predicted_class, "display_name": s.display_name,
+                    "confidence": round(s.confidence, 4), "confidence_band": s.confidence_band,
+                    "explanation": s.explanation, "symptoms": s.symptoms, "top_k": s.top_k,
+                    "crop_stage": s.crop_stage, "model_version": s.model_version,
+                    "status": s.status, "source": s.source, "created_at": s.created_at,
+                }
+                for s in scans
+            ],
+            "events": [
+                {"id": e.id, "event_type": e.event_type, "payload": e.payload, "created_at": e.created_at}
+                for e in events
+            ],
+        }
+
+    @app.delete("/v1/admin/users/{user_id}", tags=["admin"])
+    def admin_delete_user(user_id: str, _: None = Depends(get_admin), session: Session = Depends(get_session)):
+        u = session.get(AppUser, user_id)
+        if u is None:
+            raise ApiError(404, "not_found", "No user with that id.")
+        for e in session.scalars(select(AppEvent).where(AppEvent.user_id == user_id)).all():
+            session.delete(e)
+        for s in session.scalars(select(ScanRecord).where(ScanRecord.user_id == user_id)).all():
+            session.delete(s)
+        profile = session.get(FarmProfileRow, user_id)
+        if profile is not None:
+            session.delete(profile)
+        session.delete(u)
+        session.commit()
+        return {"ok": True, "deleted_user_id": user_id}
+
+    @app.get("/v1/admin/scans", tags=["admin"])
+    def admin_scans(_: None = Depends(get_admin), session: Session = Depends(get_session)):
+        scans = session.scalars(select(ScanRecord).order_by(ScanRecord.created_at.desc())).all()
+        names = {u.id: u.full_name or u.phone for u in session.scalars(select(AppUser)).all()}
+        return {"scans": [
+            {
+                "id": s.id, "user_id": s.user_id, "user_name": names.get(s.user_id, s.user_id),
+                "predicted_class": s.predicted_class, "display_name": s.display_name,
+                "confidence": round(s.confidence, 4), "confidence_band": s.confidence_band,
+                "explanation": s.explanation, "symptoms": s.symptoms, "top_k": s.top_k,
+                "crop_stage": s.crop_stage, "model_version": s.model_version,
+                "status": s.status, "source": s.source, "created_at": s.created_at,
+            }
+            for s in scans
+        ]}
+
+    @app.get("/v1/admin/events", tags=["admin"])
+    def admin_events(_: None = Depends(get_admin), session: Session = Depends(get_session)):
+        events = session.scalars(select(AppEvent).order_by(AppEvent.created_at.desc())).all()
+        names = {u.id: u.full_name or u.phone for u in session.scalars(select(AppUser)).all()}
+        return {"events": [
+            {"id": e.id, "user_id": e.user_id, "user_name": names.get(e.user_id or "", "") if e.user_id else "",
+             "event_type": e.event_type, "payload": e.payload, "created_at": e.created_at}
+            for e in events
+        ]}
+
+    @app.get("/v1/admin/export/users.csv", tags=["admin"])
+    def admin_export_users(_: None = Depends(get_admin), session: Session = Depends(get_session)):
+        users = session.scalars(select(AppUser).order_by(AppUser.created_at.desc())).all()
+        profiles = {p.user_id: p for p in session.scalars(select(FarmProfileRow)).all()}
+        buf = io.StringIO()
+        cols = ["id", "full_name", "phone", "district", "farm_size_acres", "coffee_variety",
+                "crop_stage", "language", "alerts_enabled", "created_at", "last_seen_at"]
+        writer = csv.DictWriter(buf, fieldnames=cols)
+        writer.writeheader()
+        for u in users:
+            p = profiles.get(u.id)
+            writer.writerow({
+                "id": u.id, "full_name": u.full_name, "phone": u.phone, "district": u.district,
+                "farm_size_acres": u.farm_size_acres, "coffee_variety": u.coffee_variety,
+                "crop_stage": p.crop_stage if p else "", "language": u.language,
+                "alerts_enabled": p.alerts_enabled if p else "",
+                "created_at": u.created_at.isoformat() if u.created_at else "",
+                "last_seen_at": u.last_seen_at.isoformat() if u.last_seen_at else "",
+            })
+        return StreamingResponse(
+            iter([buf.getvalue()]),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="kawaai-users.csv"'},
+        )
 
     return app
 
